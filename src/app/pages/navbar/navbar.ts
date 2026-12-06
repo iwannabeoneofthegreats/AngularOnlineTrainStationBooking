@@ -1,6 +1,7 @@
 import { DOCUMENT } from '@angular/common';
 import { AfterViewInit, Component, inject, OnDestroy, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
+import { UsersService } from '../../services/users-service';
 
 @Component({
   selector: 'app-navbar',
@@ -12,6 +13,9 @@ export class Navbar implements AfterViewInit, OnDestroy {
   private readonly document = inject(DOCUMENT);
   isPastHero = signal(false);
   private heroObserver?: IntersectionObserver;
+  private userService = inject(UsersService)
+
+  profile = this.userService.profile
 
   ngAfterViewInit() {
     const hero = this.document.querySelector('.hero-art, .trains-hero, .details-hero');

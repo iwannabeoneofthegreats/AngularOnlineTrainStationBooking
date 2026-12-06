@@ -187,6 +187,68 @@
   outline-offset: 4px;
 }
 
+.profile-link {
+  gap: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.76);
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--color-white);
+  backdrop-filter: blur(10px);
+}
+
+.profile-link:hover {
+  border-color: var(--color-white);
+  background: var(--color-white);
+  color: var(--color-ink);
+}
+
+.profile-avatar {
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  border: 2px solid rgba(255, 255, 255, 0.92);
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 3px 10px rgba(17, 47, 80, 0.16);
+}
+
+.profile-avatar--default {
+  display: inline-grid;
+  place-items: center;
+  background: var(--color-white);
+  color: var(--color-blue);
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.profile-link > span {
+  max-width: 100px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.navbar--scrolled .profile-link {
+  border-color: #cbd6e2;
+  background: #ffffff;
+  color: var(--color-ink);
+  box-shadow: 0 5px 16px rgba(17, 47, 80, 0.08);
+}
+
+.navbar--scrolled .profile-link:hover {
+  border-color: #b7c8da;
+  background: #edf4fc;
+  color: var(--color-blue);
+}
+
+.navbar--scrolled .profile-avatar {
+  border-color: #ffffff;
+}
+
+.navbar--scrolled .profile-avatar--default {
+  background: #e8f2ff;
+}
+
 @media (max-width: 700px) {
   :host {
     margin-bottom: -98px;
@@ -221,6 +283,22 @@
   .navbar--scrolled .account-actions a {
     min-height: 36px;
     padding: 6px 14px;
+  }
+
+  .profile-link > span {
+    display: none;
+  }
+
+  .profile-link {
+    width: 38px;
+    min-width: 38px;
+    padding: 3px !important;
+  }
+
+  .profile-avatar {
+    width: 30px;
+    height: 30px;
+    flex-basis: 30px;
   }
 }
 

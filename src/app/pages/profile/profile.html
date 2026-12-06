@@ -1,0 +1,204 @@
+
+<main class="profile-page">
+  @if (isLoading()) {
+    <section class="profile-empty">
+      <h2>Loading profile...</h2>
+    </section>
+  } @else if (profile(); as user) {
+    <section class="profile-container">
+      <header class="profile-heading">
+        <div>
+          <p class="eyebrow"><span></span> Your account</p>
+          <h1>My profile</h1>
+          <p class="profile-description">Manage your personal information and account details.</p>
+        </div>
+
+        <a routerLink="/trains" class="profile-action">
+          Browse trains
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 12h14M14 7l5 5-5 5" />
+          </svg>
+        </a>
+      </header>
+
+      <div class="profile-layout">
+        <aside class="profile-summary">
+          @if (user.details.pictureUrl) {
+            <img
+              [src]="user.details.pictureUrl"
+              alt="Profile picture"
+              class="profile-picture"
+            />
+          } @else {
+            <div class="profile-picture profile-picture--default" aria-label="Profile initials">
+              {{ user.firstName.charAt(0).toUpperCase() }}{{ user.lastName.charAt(0).toUpperCase() }}
+            </div>
+          }
+
+          <div class="profile-summary-copy">
+            <span class="profile-status"><span></span> Active traveller</span>
+            <h2>{{ user.firstName }} {{ user.lastName }}</h2>
+            <p>{{ user.email }}</p>
+          </div>
+
+          <button type="button" class="profile-action profile-edit-button" (click)="editProfile()">
+            Edit profile
+          </button>
+
+          <div class="profile-summary-footer">
+            <div>
+              <strong>Account</strong>
+              <span>Passenger</span>
+            </div>
+            <div>
+              <strong>Member ID</strong>
+              <span>#{{ user.id }}</span>
+            </div>
+          </div>
+        </aside>
+
+        <section class="profile-information" aria-labelledby="personal-info-heading">
+          <div class="information-heading">
+            <div>
+              <p class="section-kicker">Account details</p>
+              <h2 id="personal-info-heading">Personal information</h2>
+            </div>
+            <span class="information-count">6 details</span>
+          </div>
+
+          @if (isEditing()) {
+            <form class="information-grid" (ngSubmit)="updateProfile()">
+              <label class="information-item">
+                <span>First name</span>
+                <input type="text"
+                  [ngModel]="firstName()"
+                  (ngModelChange)="firstName.set($event)"
+                  name="firstName"
+                  required
+                />
+              </label>
+
+              <label class="information-item">
+                <span>Last name</span>
+                <input type="text"
+                  [ngModel]="lastName()"
+                  (ngModelChange)="lastName.set($event)"
+                  name="lastName"
+                  required
+                />
+              </label>
+
+              <label class="information-item information-item--wide">
+                <span>Email address</span>
+                <input type="email"
+                  [ngModel]="email()"
+                  (ngModelChange)="email.set($event)"
+                  name="email"
+                  required
+                />
+              </label>
+
+              <label class="information-item">
+                <span>Phone number</span>
+                <input type="tel"
+                  [ngModel]="phoneNumber()"
+                  (ngModelChange)="phoneNumber.set($event)"
+                  name="phoneNumber"
+                />
+              </label>
+
+              <label class="information-item">
+                <span>Date of birth</span>
+                <input type="date"
+                  [ngModel]="dateOfBirth()"
+                  (ngModelChange)="dateOfBirth.set($event)"
+                  name="dateOfBirth"
+                />
+              </label>
+
+              <label class="information-item information-item--wide">
+                <span>Address</span>
+                <input type="text"
+                  [ngModel]="address()"
+                  (ngModelChange)="address.set($event)"
+                  name="address"
+                />
+              </label>
+
+              <label class="information-item information-item--wide">
+                <span>Profile picture URL</span>
+                <input type="url"
+                  [ngModel]="pictureUrl()"
+                  (ngModelChange)="pictureUrl.set($event)"
+                  name="pictureUrl"
+                />
+              </label>
+
+              <div class="information-item information-item--wide profile-form-actions">
+                <button type="submit" class="profile-action profile-save-button">
+                  Save changes
+                </button>
+
+                <button type="button" class="profile-action profile-cancel-button"
+                  (click)="isEditing.set(false)">
+                  Cancel
+                </button>
+              </div>
+            </form>
+          } @else {
+            <div class="information-grid">
+              <article class="information-item">
+                <span>First name</span>
+                <p>{{ user.firstName }}</p>
+              </article>
+
+              <article class="information-item">
+                <span>Last name</span>
+                <p>{{ user.lastName }}</p>
+              </article>
+
+              <article class="information-item information-item--wide">
+                <span>Email address</span>
+                <p>{{ user.email }}</p>
+              </article>
+
+              <article class="information-item">
+                <span>Phone number</span>
+                <p [class.missing]="!user.details.phoneNumber">
+                  {{ user.details.phoneNumber || 'Not provided' }}
+                </p>
+              </article>
+
+              <article class="information-item">
+                <span>Date of birth</span>
+                <p [class.missing]="!user.details.dob">
+                  {{ user.details.dob || 'Not provided' }}
+                </p>
+              </article>
+
+              <article class="information-item information-item--wide">
+                <span>Address</span>
+                <p [class.missing]="!user.details.address">
+                  {{ user.details.address || 'Not provided' }}
+                </p>
+              </article>
+            </div>
+          }
+        </section>
+      </div>
+    </section>
+  } @else {
+    <section class="profile-empty">
+      <div class="profile-empty-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <circle cx="12" cy="8" r="4" />
+          <path d="M4 21c.8-4.2 3.4-6 8-6s7.2 1.8 8 6" />
+        </svg>
+      </div>
+      <p class="eyebrow"><span></span> Account required</p>
+      <h1>Profile unavailable</h1>
+      <p>Please sign in to view your profile and booking information.</p>
+      <a routerLink="/auth/login" class="profile-action profile-action--empty">Sign in</a>
+    </section>
+  }
+</main>

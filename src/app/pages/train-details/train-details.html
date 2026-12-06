@@ -145,7 +145,15 @@
                     </div>
                   </div>
                 </div>
-                <span class="schedule-train">Train {{ schedule.trainNumber }}</span>
+                @if (profile()) {
+                  <button type="button" class="schedule-book-action">
+                    Book Now
+                  </button>
+                } @else {
+                  <a routerLink="/auth/login" class="schedule-book-action">
+                    Sign in to book
+                  </a>
+                }
               </li>
             }
           </ol>

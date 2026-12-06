@@ -250,11 +250,47 @@
 }
 
 .coach-card {
+  position: relative;
+  isolation: isolate;
   min-height: 188px;
   padding: 18px;
   border: 1px solid var(--color-divider);
   border-radius: 16px;
   background: var(--color-white);
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform 180ms ease, border-color 180ms ease,
+    box-shadow 180ms ease, background-color 180ms ease;
+}
+
+.coach-card::after {
+  position: absolute;
+  right: -24px;
+  bottom: -48px;
+  width: 118px;
+  height: 118px;
+  border-radius: 50%;
+  background: rgba(24, 120, 236, 0.08);
+  content: '';
+  opacity: 0;
+  transform: scale(0.75);
+  transition: opacity 180ms ease, transform 240ms ease;
+}
+
+.coach-card:hover {
+  transform: translateY(-5px);
+  border-color: #a9c8e8;
+  background: #fbfdff;
+  box-shadow: 0 16px 34px rgba(17, 47, 80, 0.12);
+}
+
+.coach-card:hover::after {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.coach-card:hover .coach-card-bottom strong {
+  color: var(--color-blue);
 }
 
 .coach-card-top,
@@ -320,6 +356,7 @@
 
 .schedules-band {
   padding: 52px 0 64px;
+  background: var(--color-cloud);
   scroll-margin-top: 100px;
 }
 
@@ -336,59 +373,92 @@
 }
 
 .schedule-card {
+  position: relative;
   display: grid;
   min-height: 128px;
   padding: 18px 22px;
-  grid-template-columns: minmax(150px, 0.6fr) minmax(0, 1.5fr) auto;
+  grid-template-columns: minmax(150px, 0.65fr) minmax(260px, 1.5fr) minmax(132px, auto);
   align-items: center;
   gap: 24px;
   border: 1px solid var(--color-divider);
   border-radius: 16px;
   background: var(--color-white);
+  cursor: pointer;
+  transition: transform 180ms ease, border-color 180ms ease,
+    box-shadow 180ms ease, background-color 180ms ease;
 }
 
-.schedule-time {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+.schedule-card::before {
+  position: absolute;
+  top: 18px;
+  bottom: 18px;
+  left: 0;
+  width: 4px;
+  border-radius: 0 999px 999px 0;
+  background: var(--color-blue);
+  content: '';
+  opacity: 0;
+  transform: scaleY(0.45);
+  transition: opacity 180ms ease, transform 180ms ease;
 }
 
-.schedule-time span,
-.route-stations span {
-  color: var(--color-graphite);
-  font-size: 12px;
-  font-weight: 600;
+.schedule-card:hover {
+  transform: translateY(-4px);
+  border-color: #a9c8e8;
+  background: #fbfdff;
+  box-shadow: 0 16px 34px rgba(17, 47, 80, 0.12);
 }
 
-.schedule-time time {
-  color: var(--color-ink);
-  font-size: 16px;
-  font-weight: 700;
+.schedule-card:hover::before {
+  opacity: 1;
+  transform: scaleY(1);
 }
 
-.schedule-route {
-  padding-left: 16px;
-  border-left: 1px solid var(--color-divider);
+.schedule-card:hover .route-stations strong {
+  color: var(--color-blue);
 }
 
-.route-stations {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
+.schedule-book-action {
+  display: inline-flex;
+  width: 132px;
+  min-height: 46px;
+  padding: 10px 16px;
+  align-items: center;
+  justify-content: center;
+  justify-self: end;
+  border: 1px solid var(--color-blue);
+  border-radius: 9999px;
+  background: var(--color-blue);
+  color: var(--color-white);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1;
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 8px 18px rgba(24, 120, 236, 0.18);
+  transition: transform 180ms ease, background-color 180ms ease,
+    border-color 180ms ease, box-shadow 180ms ease;
 }
 
-.route-stations div {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+.schedule-book-action:hover {
+  transform: translateY(-2px);
+  border-color: #0867d7;
+  background: #0867d7;
+  color: var(--color-white);
+  box-shadow: 0 12px 24px rgba(24, 120, 236, 0.24);
 }
 
-.route-stations strong {
-  color: var(--color-ink);
-  font-size: 16px;
-  font-weight: 700;
+.schedule-book-action:active {
+  transform: translateY(0);
 }
 
+.schedule-book-action:focus-visible {
+  outline: 3px solid rgba(24, 120, 236, 0.28);
+  outline-offset: 3px;
+}
 .details-state {
   display: flex;
   min-height: 230px;
@@ -454,13 +524,29 @@
   }
 
   .schedule-card {
-    grid-template-columns: minmax(120px, 0.7fr) minmax(0, 1.3fr);
-    gap: 18px;
+    grid-template-columns: minmax(130px, 0.7fr) minmax(0, 1.3fr) minmax(132px, auto);
+    gap: 16px;
   }
 
-  .schedule-train {
-    grid-column: 2;
-    justify-self: start;
+  .schedule-route {
+    padding-left: 16px;
+  }
+
+  .route-stations {
+    gap: 14px;
+  }
+
+  .schedule-train,
+  button.schedule-train,
+  .book-button {
+    grid-column: 3;
+    justify-self: end;
+  }
+
+  .schedule-book-action {
+    width: 100%;
+    grid-column: 1;
+    justify-self: stretch;
   }
 }
 
@@ -543,18 +629,118 @@
     gap: 16px;
   }
 
+  button.schedule-train,
+  .book-button {
+    width: 100%;
+  }
+
+  .schedule-route,
+  .schedule-train,
+  button.schedule-train,
+  .book-button {
+    grid-column: 1;
+  }
+
+  .schedule-route {
+    padding-left: 0;
+    padding-top: 14px;
+    border-left: 0;
+    border-top: 1px solid var(--color-divider);
+  }
+
+  .route-stations div + div::before {
+    display: none;
+  }
+
+  .schedule-train,
+  button.schedule-train,
+  .book-button {
+    width: 100%;
+    justify-self: stretch;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .details-hero-content,
   .coach-card,
+  .schedule-card,
   .details-spinner {
     animation: none;
     translate: none;
   }
 
   .back-link,
-  .hero-action {
+  .hero-action,
+  .coach-card,
+  .coach-card::after,
+  .schedule-card,
+  .schedule-card::before {
     transition: none;
   }
+
+  .coach-card:hover,
+  .schedule-card:hover {
+    transform: none;
+  }
+
+  .schedule-book-action {
+    transition: none;
+  }
+
+  .schedule-book-action:hover,
+  .schedule-book-action:active {
+    transform: none;
+  }
+}
+
+.schedule-time {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.schedule-time span,
+.route-stations span {
+  color: var(--color-graphite);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.schedule-time time {
+  color: var(--color-ink);
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.schedule-route {
+  min-width: 0;
+  padding-left: 20px;
+  border-left: 1px solid var(--color-divider);
+}
+
+.route-stations {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: 20px;
+}
+
+.route-stations div {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.route-stations strong {
+  color: var(--color-ink);
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
 }

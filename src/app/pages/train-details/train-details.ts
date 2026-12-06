@@ -5,6 +5,7 @@ import { finalize } from 'rxjs';
 import { TrainDetails as TrainDetailsModel } from '../../models/trains.model';
 import { MainService } from '../../services/main-service';
 import { Navbar } from '../navbar/navbar';
+import { UsersService } from '../../services/users-service';
 
 @Component({
   selector: 'app-train-details',
@@ -16,7 +17,9 @@ export class TrainDetails implements OnInit {
 
   private readonly service = inject(MainService);
   private readonly route = inject(ActivatedRoute);
+  private userService = inject(UsersService);
 
+  profile = this.userService.profile;
   trainDetails = signal<TrainDetailsModel | null>(null);
   isLoading = signal(false);
   hasError = signal(false);

@@ -18,12 +18,30 @@
   </nav>
 
   <div class="account-actions">
-    <a routerLink="/auth/login" class="sign-in">
-      Sign in
-    </a>
+    @if (profile(); as user) {
+      <a routerLink="/profile" class="profile-link">
+        @if (user.details.pictureUrl) {
+          <img
+            [src]="user.details.pictureUrl"
+            alt="Profile picture"
+            class="profile-avatar"
+          />
+        } @else {
+          <div class="profile-avatar profile-avatar--default">
+            {{ user.firstName.charAt(0).toUpperCase() }}
+          </div>
+        }
 
-    <a routerLink="/auth/register" class="register">
-      Register
-    </a>
+        <span>{{ user.firstName }}</span>
+      </a>
+    } @else {
+      <a routerLink="/auth/login" class="sign-in">
+        Sign in
+      </a>
+
+      <a routerLink="/auth/register" class="register">
+        Register
+      </a>
+    }
   </div>
 </header>
