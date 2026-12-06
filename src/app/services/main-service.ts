@@ -1,0 +1,55 @@
+import { HttpClient } from '@angular/common/http';
+import { inject, Injectable, signal } from '@angular/core';
+import { ScheduleResponse, TrainApiResponse, TrainDetailsApiResponse } from '../models/trains.model';
+import { environment } from '../../environments/environment.development';
+import { Observable } from 'rxjs';
+
+@Injectable({
+  providedIn: 'root',
+})
+export class MainService {
+
+  private readonly http = inject(HttpClient)
+  private base_url = environment.apiUrl
+  isLoading = signal('')
+  hasError = signal(false)
+
+  getTrains(Take: number, Page: number = 1): Observable<TrainApiResponse> {
+    return this.http.get<TrainApiResponse>(`${this.base_url}/trains?Take=${Take}&Page=${Page}`)
+  }
+
+  getSchedules(id: number): Observable<ScheduleResponse> {
+    return this.http.get<ScheduleResponse>(`${this.base_url}/trains/${id}`)
+  }
+
+  getTrainDetails(id: number): Observable<TrainDetailsApiResponse> {
+    return this.http.get<TrainDetailsApiResponse>(`${this.base_url}/trains/${id}`)
+  }
+
+  filterTrains(origin: string, destination: string, Take: number = 5, Page: number = 1): Observable<TrainApiResponse> {
+    return this.http.get<TrainApiResponse>(`${this.base_url}/trains/filter`,
+      {
+        params: {
+          origin,
+          destination,
+          Take,
+          Page
+        }
+      }
+    )
+  }
+
+  searchTrains(query: string, Take: number = 5, Page: number = 1): Observable<TrainApiResponse> {
+    return this.http.get<TrainApiResponse>(`${this.base_url}/trains/search`,
+      {
+        params: {
+          query,
+          Take,
+          Page
+        }
+      }
+    )
+  }
+
+
+}

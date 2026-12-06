@@ -1,0 +1,5 @@
+export const environment = {
+    production: false,
+    BearerToken: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIzMzciLCJlbWFpbCI6ImlyYWtsaWMwMDBAZ21haWwuY29tIiwibmFtZSI6ImlyYWtsaSBjaHVsdWtoYWR6ZSIsImh0dHA6Ly9zY2hlbWFzLnhtbHNvYXAub3JnL3dzLzIwMDUvMDUvaWRlbnRpdHkvY2xhaW1zL25hbWUiOiJpcmFrbGkgY2h1bHVraGFkemUiLCJleHAiOjE3OTY0NDc1NzIsImlzcyI6Iklzc3VlciIsImF1ZCI6IkF1ZGllbmNlIn0.NdVtBVMJ12AvV0kZPA41tyK3GyxQ9CHNQuQZAZLhCCE',
+    apiUrl: 'https://trainsapi.stepacademy.ge/api'
+};

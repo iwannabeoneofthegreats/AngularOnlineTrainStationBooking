@@ -1,0 +1,29 @@
+<header class="navbar" [class.navbar--scrolled]="isPastHero()">
+  <a routerLink="/" class="logo">
+    trainly<span>.</span>
+  </a>
+
+  <nav class="navigation">
+    <a
+      routerLink="/"
+      routerLinkActive="active"
+      [routerLinkActiveOptions]="{ exact: true }"
+    >
+      Home
+    </a>
+
+    <a routerLink="/trains" routerLinkActive="active">
+      Trains
+    </a>
+  </nav>
+
+  <div class="account-actions">
+    <a routerLink="/auth/login" class="sign-in">
+      Sign in
+    </a>
+
+    <a routerLink="/auth/register" class="register">
+      Register
+    </a>
+  </div>
+</header>

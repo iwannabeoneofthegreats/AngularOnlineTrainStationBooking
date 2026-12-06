@@ -1,0 +1,329 @@
+<main class="home">
+  <app-navbar />
+  <section class="hero" aria-label="Trainly travel search">
+    <div class="hero-art" aria-hidden="true">
+      <svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <radialGradient id="hero-sun-glow">
+            <stop offset="0" stop-color="#ffd9b5" stop-opacity=".85"></stop>
+            <stop offset=".42" stop-color="#ffb687" stop-opacity=".34"></stop>
+            <stop offset="1" stop-color="#ffb687" stop-opacity="0"></stop>
+          </radialGradient>
+          <linearGradient id="hero-sun" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#ffe2c6"></stop>
+            <stop offset="1" stop-color="#f0a77e"></stop>
+          </linearGradient>
+          <linearGradient id="hero-ridge-back" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#345a78" stop-opacity=".72"></stop>
+            <stop offset="1" stop-color="#1b3450" stop-opacity=".9"></stop>
+          </linearGradient>
+          <linearGradient id="hero-ridge-front" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#10233d"></stop>
+            <stop offset=".58" stop-color="#173553"></stop>
+            <stop offset="1" stop-color="#0e1e35"></stop>
+          </linearGradient>
+          <linearGradient id="hero-route" x1="0" y1="1" x2="1" y2="0">
+            <stop offset="0" stop-color="#73bdff" stop-opacity=".18"></stop>
+            <stop offset=".56" stop-color="#9bd1ff"></stop>
+            <stop offset="1" stop-color="#ffe0bf"></stop>
+          </linearGradient>
+          <radialGradient id="hero-vignette">
+            <stop offset=".35" stop-color="#0c1930" stop-opacity="0"></stop>
+            <stop offset="1" stop-color="#0c1930" stop-opacity=".5"></stop>
+          </radialGradient>
+        </defs>
+        <circle class="hero-sun-glow" cx="890" cy="300" r="250" fill="url(#hero-sun-glow)"></circle>
+        <circle class="hero-orbit" cx="890" cy="300" r="176"></circle>
+        <circle class="hero-orbit hero-orbit--outer" cx="890" cy="300" r="226"></circle>
+        <circle class="hero-sun" cx="890" cy="300" r="104" fill="url(#hero-sun)"></circle>
+        <path class="hero-ridge-back" d="M0 548 148 515 280 548 430 462 564 503 711 388 836 452 963 354 1086 414 1200 330V800H0Z"></path>
+        <path class="hero-ridge-front" d="M0 648c149-62 245-40 382-94 131-52 230-80 347-43 112 36 198 30 302-35 65-41 117-43 169-33v357H0Z"></path>
+        <path class="hero-contour" d="M612 800c79-98 120-175 245-210 97-27 192 3 343-113"></path>
+        <path class="hero-contour" d="M680 800c67-83 111-149 224-182 101-29 195 0 296-82"></path>
+        <path class="hero-contour" d="M748 800c59-72 104-125 204-153 99-28 181-1 264-55"></path>
+        <path class="hero-route-glow" d="M184 800c140-111 236-53 349-142 105-83 103-155 228-176 107-18 159-76 226-158"></path>
+        <path class="hero-route" d="M184 800c140-111 236-53 349-142 105-83 103-155 228-176 107-18 159-76 226-158"></path>
+        <circle class="hero-route-stop hero-route-stop--two" cx="533" cy="658" r="6"></circle>
+        <circle class="hero-route-stop hero-route-stop--three" cx="761" cy="482" r="6"></circle>
+        <circle class="hero-route-stop" cx="987" cy="324" r="6"></circle>
+        <path class="hero-vignette" d="M0 0h1200v800H0z"></path>
+      </svg>
+    </div>
+    <div class="hero-content">
+      <div class="hero-copy">
+        <p class="eyebrow">
+          <span class="eyebrow-mark" aria-hidden="true"></span>
+          A better way to travel
+        </p>
+        <h1>Take the<br />scenic route.</h1>
+        <p class="hero-description">
+          Find your next train and make the journey part of the destination.
+        </p>
+      </div>
+
+      <section class="journey-search" aria-labelledby="search-title">
+        <div class="search-intro">
+          <span class="search-kicker">Your next adventure</span>
+          <h2 id="search-title">Where would you like to go?</h2>
+        </div>
+
+        <div class="search-fields">
+          <label class="search-field">
+            <span>From</span>
+            <input #originInput type="text" placeholder="Departure station" autocomplete="off" [(ngModel)]="origin"/>
+          </label>
+          <label class="search-field">
+            <span>To</span>
+            <input #destinationInput type="text" placeholder="Arrival station" autocomplete="off" />
+          </label>
+          <label class="search-field search-field--last">
+            <span>Travel date</span>
+            <input type="date" aria-label="Travel date" />
+          </label>
+          <button
+            class="search-submit"
+            type="button"
+            aria-label="Search trains"
+            [routerLink]="['/trains']"
+            [queryParams]="{ origin: originInput.value, destination: destinationInput.value }"
+            (click)="findTrains()"
+            >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="10.8" cy="10.8" r="6.3"></circle>
+              <path d="m15.4 15.4 4.1 4.1"></path>
+            </svg>
+            <span>Find trains</span>
+          </button>
+        </div>
+      </section>
+
+      <p class="hero-caption">Good things happen between here and there.</p>
+    </div>
+  </section>
+
+  <section class="travel-notes" aria-labelledby="notes-title">
+    <div class="section-heading">
+      <p class="section-kicker">A little more journey</p>
+      <h2 id="notes-title">The joy is in the getting there.</h2>
+      <p>Take a seat, watch the world unfold, and enjoy a different kind of journey.</p>
+    </div>
+
+    <div class="feature-grid">
+      <article class="feature-card">
+        <span class="feature-icon" aria-hidden="true">
+          <svg viewBox="0 0 32 32">
+            <path d="M8 23.5h16a2 2 0 0 0 2-2v-9a5 5 0 0 0-5-5h-8a5 5 0 0 0-5 5v9a2 2 0 0 0 2 2Z"></path>
+            <path d="M11 27h10M11 23.5l-2 3.5m12-3.5 2 3.5M11 13h10m-9 5h.01m8-.01h.01"></path>
+          </svg>
+        </span>
+        <h3>Room for the view</h3>
+        <p>Settle in by the window and let the scenery do its thing.</p>
+      </article>
+
+      <article class="feature-card">
+        <span class="feature-icon" aria-hidden="true">
+          <svg viewBox="0 0 32 32">
+            <rect x="6.5" y="8" width="19" height="18" rx="2.5"></rect>
+            <path d="M11 5.5V11m10-5.5V11M6.5 13h19m-14 5h3m4 0h3m-10 4h3"></path>
+          </svg>
+        </span>
+        <h3>Your time, your way</h3>
+        <p>Pick a day that works for you and look forward to what’s next.</p>
+      </article>
+
+      <article class="feature-card">
+        <span class="feature-icon" aria-hidden="true">
+          <svg viewBox="0 0 32 32">
+            <path d="M5.5 25.5h21M8 25.5V9.8a2.3 2.3 0 0 1 2.3-2.3h11.4A2.3 2.3 0 0 1 24 9.8v15.7M12 12h8m-8 5h8"></path>
+            <path d="M12 25.5v-4h8v4"></path>
+          </svg>
+        </span>
+        <h3>Make it your moment</h3>
+        <p>Bring a book, share a snack, or simply watch the miles roll by.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="trains" id="trains" aria-labelledby="trains-title">
+    <div class="trains-inner">
+      <div class="trains-heading">
+        <div>
+          <p class="section-kicker">A closer look</p>
+          <h2 id="trains-title">Meet the fleet.</h2>
+          <p>Get to know the trains that could take you somewhere new.</p>
+        </div>
+        <span class="fleet-note" style="cursor: pointer;">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 19h14M7 19V8.5A2.5 2.5 0 0 1 9.5 6h5A2.5 2.5 0 0 1 17 8.5V19M9 10h6m-6 4h6m-5 5v-2m4 2v-2"></path>
+          </svg>
+          Train details
+        </span>
+      </div>
+
+      @if (isLoading()) {
+        <div class="train-state" role="status">
+          <span class="train-spinner" aria-hidden="true"></span>
+          <span>Finding your trains…</span>
+        </div>
+      } @else if (hasError() || !trains()) {
+        <div class="train-state train-state--message" role="alert">
+          <h3>We couldn’t load the trains</h3>
+          <p>{{ errorMessage() || 'Please try again later.' }}</p>
+        </div>
+      } @else if (trains().length === 0) {
+        <div class="train-state train-state--message" role="status">
+          <h3>No trains to show just yet</h3>
+          <p>Check back soon for more details.</p>
+        </div>
+      } @else {
+        <div class="train-grid">
+          @for (train of trains(); track train.id) {
+            <article class="train-card" routerLink="/trains">
+              <div class="train-image">
+                <img [src]="train.thumbnail" [alt]="train.name" loading="lazy" decoding="async" />
+                <span class="train-number">Train {{ train.number }}</span>
+              </div>
+              <div class="train-card-content">
+                <h3>{{ train.name }}</h3>
+                <div class="train-specs">
+                  <span class="train-spec">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <rect x="5" y="4" width="14" height="15" rx="3"></rect>
+                      <path d="M8 19v2m8-2v2M8 9h8m-7 5h.01m6-.01h.01M7 19h10"></path>
+                    </svg>
+                    {{ train.coachesCount }} coaches
+                  </span>
+                  <span class="train-spec">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M6 19V7a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v12M4 19h16m-12 0v2m8-2v2M9 9h6v4H9z"></path>
+                    </svg>
+                    {{ train.totalSeats }} seats
+                  </span>
+                </div>
+              </div>
+            </article>
+          }
+        </div>
+      }
+    </div>
+  </section>
+
+  <section class="destinations" aria-labelledby="destinations-title">
+    <div class="destinations-inner">
+      <div class="destinations-heading">
+        <div>
+          <p class="section-kicker">A little inspiration</p>
+          <h2 id="destinations-title">Popular destinations.</h2>
+          <p>Four lovely places to start imagining your next journey.</p>
+        </div>
+        <span   style="cursor: pointer" class="destinations-note">Georgia, at your own pace</span>
+      </div>
+
+      <div class="destination-grid">
+        <article class="destination-card">
+          <div class="destination-art destination-art--tbilisi" aria-hidden="true">
+            <svg viewBox="0 0 360 200">
+              <circle class="destination-sun" cx="285" cy="48" r="24"></circle>
+              <path class="destination-distant" d="m0 117 44-27 35 15 38-42 38 39 40-24 38 36 42-31 43 29 42-23v111H0z"></path>
+              <path class="destination-ground" d="M0 151c43-22 74-13 112-32 37-18 66-13 103 3 42 19 89 6 145-18v96H0z"></path>
+              <path class="destination-building" d="M32 150v-29l22-18 22 18v29zm53 0v-38l26-22 26 22v38zm63 0v-26l22-17 22 17v26zm53 0v-37l27-23 27 23v37zm64 0v-29l23-18 23 18v29z"></path>
+              <path class="destination-window" d="M42 130h8v10h-8zm28 0h8v10h-8zm25-7h9v12h-9zm23 0h9v12h-9zm38 11h8v9h-8zm51-11h9v12h-9zm24 0h9v12h-9zm43 6h8v10h-8zm23 0h8v10h-8z"></path>
+            </svg>
+          </div>
+          <div class="destination-copy">
+            <span class="destination-type">City &amp; culture</span>
+            <h3>Tbilisi</h3>
+            <p>A lively old town framed by hills and warm evenings.</p>
+          </div>
+        </article>
+
+        <article class="destination-card">
+          <div class="destination-art destination-art--batumi" aria-hidden="true">
+            <svg viewBox="0 0 360 200">
+              <circle class="destination-sun" cx="281" cy="48" r="23"></circle>
+              <path class="destination-distant" d="m0 115 56-23 38 17 47-42 48 41 47-22 42 28 45-31 37 17v100H0z"></path>
+              <path class="destination-building" d="M61 145V87h33v58zm43 0V69h36v76zm47 0V98h29v47zm39 0V78h39v67zm51 0V56h30v89zm42 0V91h34v54zm43 0v-46h25v46z"></path>
+              <path class="destination-detail" d="M72 99h10m-10 14h10m34-28h10m-10 15h10m-10 15h10m64-25h10m-10 15h10m56-37h9m-9 15h9m-9 15h9m-9 15h9m50-16h9m-9 15h9"></path>
+              <path class="destination-water" d="M0 153c37-12 69 12 107 0s69 12 107 0 70 12 107 0 27-4 39-2v49H0z"></path>
+              <path class="destination-wave" d="M15 171c24-8 43-8 67 0m35 0c24-8 43-8 67 0m36 0c24-8 43-8 67 0"></path>
+            </svg>
+          </div>
+          <div class="destination-copy">
+            <span class="destination-type">Coastal escape</span>
+            <h3>Batumi</h3>
+            <p>Sea air, a long promenade and a change of pace.</p>
+          </div>
+        </article>
+
+        <article class="destination-card">
+          <div class="destination-art destination-art--kutaisi" aria-hidden="true">
+            <svg viewBox="0 0 360 200">
+              <circle class="destination-sun" cx="284" cy="45" r="23"></circle>
+              <path class="destination-distant" d="m0 113 51-30 47 28 41-47 46 39 41-28 40 37 48-31 46 28v91H0z"></path>
+              <path class="destination-ground" d="M0 145c61-18 92 8 147-6 59-15 93 9 213-14v75H0z"></path>
+              <path class="destination-building" d="M57 146v-39h42v39zm105 0V91h38v55zm-8-55 27-28 27 28zm91 55v-32h42v32z"></path>
+              <path class="destination-detail" d="M69 118h8v10h-8zm19 0h8v10h-8zm85-13h8v12h-8zm13 0h8v12h-8zm-3-49V43m-8 12h16m-4-10h-8m105 58h9m-9 13h9"></path>
+              <path class="destination-water" d="M0 164c48-16 82 13 130-1s79 12 126-1 67 3 104-8v46H0z"></path>
+              <path class="destination-wave" d="M18 178c18-6 35-6 54 0m42 0c18-6 35-6 54 0m45 0c18-6 35-6 54 0"></path>
+            </svg>
+          </div>
+          <div class="destination-copy">
+            <span class="destination-type">Old town charm</span>
+            <h3>Kutaisi</h3>
+            <p>A relaxed place to discover western Georgia.</p>
+          </div>
+        </article>
+
+        <article class="destination-card">
+          <div class="destination-art destination-art--borjomi" aria-hidden="true">
+            <svg viewBox="0 0 360 200">
+              <circle class="destination-sun" cx="281" cy="47" r="22"></circle>
+              <path class="destination-distant" d="m0 126 62-71 48 52 54-66 66 78 49-58 81 70v69H0z"></path>
+              <path class="destination-snow" d="m62 55 18 21-15-5-8 8-7-8-12 5zm102-14 21 28-17-8-10 10-10-10-13 8z"></path>
+              <path class="destination-ground" d="M0 145c49-21 94-12 135 3 44 16 83-15 123-8 44 8 65 5 102-11v71H0z"></path>
+              <path class="destination-pine" d="m47 145 15-37 15 37zm-8 0h46m184 1 17-44 17 44zm-9 0h52m-7 0 13-34 13 34zm-7 0h40"></path>
+              <path class="destination-detail" d="M157 144v-25m-7 10h14m-12-5h10"></path>
+            </svg>
+          </div>
+          <div class="destination-copy">
+            <span class="destination-type">Mountain retreat</span>
+            <h3>Borjomi</h3>
+            <p>Forest trails, mountain air and a quieter kind of day.</p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="journey-note" aria-labelledby="journey-note-title">
+    <div class="journey-note-copy">
+      <p class="section-kicker">A new perspective awaits</p>
+      <h2 id="journey-note-title">Make room for the view.</h2>
+      <p>Somewhere between the first stop and the last, the everyday starts to feel a little further away.</p>
+    </div>
+    <svg class="route-illustration" viewBox="0 0 300 150" aria-hidden="true">
+      <path d="M24 111c40-75 72-77 108-39s73 52 144-33"></path>
+      <circle cx="24" cy="111" r="8"></circle>
+      <circle cx="276" cy="39" r="8"></circle>
+      <path d="M89 71h34a9 9 0 0 1 9 9v20H80V80a9 9 0 0 1 9-9Zm-4 18h42m-35 11-6 10m35-10 6 10m-33-39V63m24 8V63"></path>
+      <circle cx="97" cy="84" r="2"></circle>
+      <circle cx="116" cy="84" r="2"></circle>
+    </svg>
+  </section>
+
+  <section class="booking-cta" aria-labelledby="booking-cta-title">
+    <p class="section-kicker">Your next trip starts here</p>
+    <h2 id="booking-cta-title">Ready to book your journey?</h2>
+    <p class="booking-cta-description">Find a train for your next destination, or create an account to get started.</p>
+    <div class="booking-cta-actions">
+      <a class="booking-button booking-button--primary" routerLink="/trains">Browse trains</a>
+      <a class="booking-button booking-button--secondary" routerLink="/auth/register">Create an account</a>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <span class="footer-logo">trainly<span>.</span></span>
+    <p>Good journeys, from the very first mile.</p>
+    <span class="footer-note">Wherever you're headed, enjoy the ride.</span>
+  </footer>
+</main>

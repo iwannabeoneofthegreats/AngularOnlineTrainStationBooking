@@ -1,0 +1,114 @@
+<main class="trains-page">
+  <app-navbar />
+
+  <section class="trains-hero" aria-labelledby="trains-page-title">
+    <div class="hero-glow" aria-hidden="true"></div>
+    <div class="hero-inner">
+      <p class="page-kicker">
+        <span aria-hidden="true"></span>
+        Georgia rail
+      </p>
+      <h1 id="trains-page-title">Find the train<br />for your journey.</h1>
+      <p class="hero-description">
+        Explore comfortable trains, compare onboard details, and choose the ride that suits your next trip.
+      </p>
+
+      <form class="train-search" role="search" aria-label="Search trains" (submit)="$event.preventDefault(); getFilteredTrains()">
+        <label class="search-field">
+          <span>From</span>
+          <input type="text" name="origin" placeholder="Departure station" autocomplete="off" [(ngModel)]="origin" />
+        </label>
+        <label class="search-field">
+          <span>To</span>
+          <input type="text" name="destination" placeholder="Arrival station" autocomplete="off" [(ngModel)]="destination" />
+        </label>
+        <label class="search-field">
+          <span>Travel date</span>
+          <input type="date" aria-label="Travel date" />
+        </label>
+        <button class="search-submit" type="submit">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="10.5" cy="10.5" r="6"></circle>
+            <path d="m15 15 4.5 4.5"></path>
+          </svg>
+          Search
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <section class="fleet" aria-labelledby="fleet-title">
+    <div class="fleet-inner">
+      <div class="fleet-heading">
+        <div>
+          <p class="section-kicker">Available trains</p>
+          <h2 id="fleet-title">Choose your ride.</h2>
+        </div>
+        <span class="fleet-count" style="cursor: pointer;">{{ trains().length }} Trains</span>
+      </div>
+
+      @if (isLoading()) {
+        <div class="fleet-state" role="status">
+          <span class="fleet-spinner" aria-hidden="true"></span>
+          <span>Loading trains…</span>
+        </div>
+      } @else if (hasError()) {
+        <div class="fleet-state fleet-state--message" role="alert">
+          <h3>We couldn't load the trains</h3>
+          <p>{{ errorMessage() }}</p>
+          <button type="button" (click)="getTrains()">Try again</button>
+        </div>
+      } @else if (trains().length === 0) {
+        <div class="fleet-state fleet-state--message" role="status">
+          <h3>{{ origin || destination ? 'No trains match your search' : 'No trains available' }}</h3>
+          <p>{{ origin || destination ? 'Try another origin or destination.' : 'Please check back soon.' }}</p>
+        </div>
+      } @else {
+        <div class="train-grid">
+          @for (train of trains(); track train.id) {
+            <article class="train-card" [routerLink]="['/trains', train.id]">
+              <div class="train-image">
+                <img [src]="train.thumbnail" [alt]="train.name" loading="lazy" decoding="async" />
+                <span class="train-number">Train {{ train.number }}</span>
+              </div>
+              <div class="train-card-content">
+                <div class="train-title-row">
+                  <h3>{{ train.name }}</h3>
+                  <span class="availability">Available</span>
+                </div>
+                <div class="train-specs">
+                  <span class="train-spec">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <rect x="5" y="4" width="14" height="15" rx="3"></rect>
+                      <path d="M8 19v2m8-2v2M8 9h8m-7 5h.01m6-.01h.01M7 19h10"></path>
+                    </svg>
+                    {{ train.coachesCount }} coaches
+                  </span>
+                  <span class="train-spec">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M6 19V7a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v12M4 19h16m-12 0v2m8-2v2M9 9h6v4H9z"></path>
+                    </svg>
+                    {{ train.totalSeats }} seats
+                  </span>
+                </div>
+                <button class="view-train" type="button" [attr.aria-label]="'View ' + train.name">
+                  View train
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="m9 5 7 7-7 7"></path>
+                  </svg>
+                </button>
+              </div>
+            </article>
+          }
+        </div>
+      }
+    </div>
+  </section>
+
+    <footer class="site-footer">
+    <span class="footer-logo">trainly<span>.</span></span>
+    <p>Good journeys, from the very first mile.</p>
+    <span class="footer-note">Wherever you're headed, enjoy the ride.</span>
+  </footer>
+</main>
+                                    
