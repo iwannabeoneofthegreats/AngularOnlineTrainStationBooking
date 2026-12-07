@@ -146,9 +146,12 @@
                   </div>
                 </div>
                 @if (profile()) {
-                  <button type="button" class="schedule-book-action">
+                  <a
+                    class="schedule-book-action"
+                    [routerLink]="['/booking', train.id, schedule.id]"
+                  >
                     Book Now
-                  </button>
+                  </a>
                 } @else {
                   <a routerLink="/auth/login" class="schedule-book-action">
                     Sign in to book

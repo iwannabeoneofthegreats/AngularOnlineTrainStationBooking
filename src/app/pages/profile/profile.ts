@@ -1,7 +1,12 @@
+import { CurrencyPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
+import { AuthService } from '../../auth/auth-service';
 import { UsersService } from '../../services/users-service';
 import { ChangePasswordRequest, UserRequest } from '../../models/auth.model';
+import { Booking as BookingModel } from '../../models/trains.model';
+import { MainService } from '../../services/main-service';
+import { TokenService } from '../../services/token-service';
 import {
   AbstractControl,
   FormControl,
@@ -23,17 +28,29 @@ function passwordsMatch(control: AbstractControl): ValidationErrors | null {
 
 @Component({
   selector: 'app-profile',
-  imports: [RouterLink, FormsModule, ReactiveFormsModule],
+  imports: [RouterLink, FormsModule, ReactiveFormsModule, CurrencyPipe],
   templateUrl: './profile.html',
   styleUrl: './profile.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Profile implements OnInit {
   private usersService = inject(UsersService);
+  private mainService = inject(MainService);
+  private authService = inject(AuthService);
+  private tokenService = inject(TokenService);
+  private router = inject(Router);
 
   profile = this.usersService.profile;
+  activeSection = signal<'profile' | 'bookings' | 'settings'>('profile');
   isEditing = signal(false)
   isLoading = signal(true);
+  bookings = signal<BookingModel[]>([]);
+  isBookingsLoading = signal(false);
+  bookingsLoaded = signal(false);
+  bookingsErrorMessage = signal('');
+  bookingsCurrentPage = signal(0);
+  bookingsHasMore = signal(false);
+  bookingsTotalCount = signal(0);
 
   firstName = signal('');
   lastName = signal('');
@@ -62,6 +79,82 @@ export class Profile implements OnInit {
   isChangingPassword = signal(false);
   passwordChangeMessage = signal('');
   passwordChangeSucceeded = signal(false);
+  isConfirmingProfileDeletion = signal(false);
+  isDeletingProfile = signal(false);
+  deleteProfileErrorMessage = signal('');
+
+  selectSection(section: 'profile' | 'bookings' | 'settings'): void {
+    this.activeSection.set(section);
+    if (section === 'bookings' && !this.bookingsLoaded() && !this.isBookingsLoading()) {
+      this.loadBookings();
+    }
+  }
+
+  loadBookings(page = 1): void {
+    if (this.isBookingsLoading()) return;
+
+    this.bookingsErrorMessage.set('');
+    this.isBookingsLoading.set(true);
+    this.mainService.getBookings(5, page).subscribe({
+      next: (res) => {
+        this.bookings.update((current) =>
+          page === 1 ? res.data.items : [...current, ...res.data.items],
+        );
+        this.bookingsCurrentPage.set(res.data.currentPage);
+        this.bookingsHasMore.set(res.data.hasMore);
+        this.bookingsTotalCount.set(res.data.totalCount);
+        this.bookingsLoaded.set(true);
+        this.isBookingsLoading.set(false);
+      },
+      error: (err) => {
+        console.error('Failed to load bookings:', err);
+        this.bookingsErrorMessage.set(
+          err.status === 0
+            ? 'Unable to connect to the server. Check your internet connection.'
+            : err.status === 401
+              ? 'Please sign in again to view your bookings.'
+              : 'Unable to load your bookings. Please try again.',
+        );
+        this.isBookingsLoading.set(false);
+      },
+    });
+  }
+
+  loadMoreBookings(): void {
+    if (this.bookingsHasMore()) {
+      this.loadBookings(this.bookingsCurrentPage() + 1);
+    }
+  }
+
+  retryBookings(): void {
+    this.loadBookings(Math.max(1, this.bookingsCurrentPage() + 1));
+  }
+
+  formatTravelDate(value: string): string {
+    const datePart = value.slice(0, 10);
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(datePart);
+    if (!match) return value;
+
+    const date = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+    return date.toLocaleDateString(undefined, {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+    });
+  }
+
+  formatDeparture(value: string): string {
+    const departure = new Date(value);
+    if (Number.isNaN(departure.getTime())) return value;
+
+    return departure.toLocaleString(undefined, {
+      weekday: 'short',
+      month: 'short',
+      day: 'numeric',
+      hour: 'numeric',
+      minute: '2-digit',
+    });
+  }
 
   editProfile() {
   const user = this.profile();
@@ -131,6 +224,43 @@ export class Profile implements OnInit {
           'Unable to change your password. Check your current password and try again.',
         );
         this.isChangingPassword.set(false);
+      },
+    });
+  }
+
+  requestProfileDeletion(): void {
+    this.deleteProfileErrorMessage.set('');
+    this.isConfirmingProfileDeletion.set(true);
+  }
+
+  cancelProfileDeletion(): void {
+    if (this.isDeletingProfile()) return;
+
+    this.isConfirmingProfileDeletion.set(false);
+    this.deleteProfileErrorMessage.set('');
+  }
+
+  deleteProfile(): void {
+    if (!this.isConfirmingProfileDeletion() || this.isDeletingProfile()) return;
+
+    this.deleteProfileErrorMessage.set('');
+    this.isDeletingProfile.set(true);
+    this.authService.deleteProfile().subscribe({
+      next: () => {
+        this.tokenService.removeTokens();
+        this.usersService.profile.set(null);
+        this.router.navigate(['/auth/login']);
+      },
+      error: (err) => {
+        console.error('Failed to delete profile:', err);
+        this.deleteProfileErrorMessage.set(
+          err.status === 0
+            ? 'Unable to connect to the server. Check your internet connection and try again.'
+            : err.status === 401
+              ? 'Your session has expired. Sign in again and retry.'
+              : 'Unable to delete your profile. Please try again.',
+        );
+        this.isDeletingProfile.set(false);
       },
     });
   }

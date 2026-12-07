@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable, signal } from '@angular/core';
-import { ScheduleResponse, TrainApiResponse, TrainDetailsApiResponse } from '../models/trains.model';
+import { BookingRequest, BookingResponse, BookingsResponse, ScheduleResponse, SeatsApiResponse, TrainApiResponse, TrainDetailsApiResponse } from '../models/trains.model';
 import { environment } from '../../environments/environment.development';
 import { Observable } from 'rxjs';
 
@@ -51,6 +51,18 @@ export class MainService {
     )
   }
 
+  postBooking(body: BookingRequest): Observable<BookingResponse> {
+    return this.http.post<BookingResponse>(`${this.base_url}/bookings`,
+      body
+    )
+  }
 
+  getSeats(coachId: number): Observable<SeatsApiResponse> {
+    return this.http.get<SeatsApiResponse>(`${this.base_url}/seats/coach/${coachId}`)
+  }
+
+  getBookings(Take: number = 5, Page: number = 1): Observable<BookingsResponse> {
+    return this.http.get<BookingsResponse>(`${this.base_url}/bookings/?Take=${Take}&Page=${Page}`)
+  }
 
 }

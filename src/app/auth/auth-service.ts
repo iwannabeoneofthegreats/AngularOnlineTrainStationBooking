@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable, signal } from '@angular/core';
 import { environment } from '../../environments/environment.auth';
 import { Observable } from 'rxjs';
-import { LoginRequest, LoginResponse, RegisterRequest, RegisterResponse, VerificationRequest, VerificationResponse } from '../models/auth.model';
+import { DeleteProfileResponse, LoginRequest, LoginResponse, RegisterRequest, RegisterResponse, VerificationRequest, VerificationResponse } from '../models/auth.model';
 
 @Injectable({
   providedIn: 'root',
@@ -28,6 +28,10 @@ export class AuthService {
     return this.http.post<LoginResponse>(`${this.base_url}/login`,
       body
     )
+  }
+
+  deleteProfile(): Observable<DeleteProfileResponse> {
+    return this.http.delete<DeleteProfileResponse>(`${this.base_url}/delete-profile`)
   }
 
 

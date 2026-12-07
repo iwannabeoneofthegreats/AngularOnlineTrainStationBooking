@@ -1,0 +1,236 @@
+<main class="booking-page">
+  <app-navbar />
+
+  <div class="booking-shell">
+    <a class="booking-back-link" routerLink="/trains">
+      Back to trains
+    </a>
+
+    <header class="booking-heading">
+      <p class="booking-kicker">Your journey</p>
+      <h1>Choose your seats</h1>
+      <p>Select a coach, pick your seats, and get ready to go.</p>
+    </header>
+
+    @if (isLoading()) {
+      <section class="booking-state" role="status" aria-live="polite">
+        <span class="booking-spinner" aria-hidden="true"></span>
+        <span>Loading your journey…</span>
+      </section>
+    } @else if (hasError()) {
+      <section class="booking-state booking-state--error" role="alert">
+        <h2>We couldn’t open this booking</h2>
+        <p>{{ errorMessage() }}</p>
+        <a class="booking-button booking-button--secondary" routerLink="/trains">Browse trains</a>
+      </section>
+    } @else if (trainDetails(); as train) {
+      @if (selectedSchedule(); as schedule) {
+        <div class="booking-layout">
+          <div class="booking-main">
+            <section class="journey-card" aria-labelledby="journey-title">
+              <div class="journey-card-heading">
+                <div>
+                  <p class="booking-kicker">Train {{ train.number }}</p>
+                  <h2 id="journey-title">{{ train.name }}</h2>
+                </div>
+              </div>
+
+              <div class="journey-route">
+                <div class="journey-station">
+                  <span>From</span>
+                  <strong>{{ schedule.origin }}</strong>
+                </div>
+                <span class="journey-route-line" aria-hidden="true">
+                  <span></span>
+                </span>
+                <div class="journey-station journey-station--destination">
+                  <span>To</span>
+                  <strong>{{ schedule.destination }}</strong>
+                </div>
+              </div>
+
+              <div class="journey-departure">
+                <time [attr.datetime]="schedule.departureTime">
+                  {{ formatDeparture(schedule.departureTime) }}
+                </time>
+              </div>
+            </section>
+
+            <section class="booking-section" aria-labelledby="coach-title">
+              <div class="booking-section-heading">
+                <div>
+                  <p class="booking-kicker">Step 1</p>
+                  <h2 id="coach-title">Choose a coach</h2>
+                </div>
+                <span class="section-count">{{ train.coaches.length }} available</span>
+              </div>
+
+              @if (train.coaches.length) {
+                <div class="coach-options">
+                  @for (coach of train.coaches; track coach.id) {
+                    <button
+                      type="button"
+                      class="coach-option"
+                      [class.coach-option--selected]="selectedCoachId() === coach.id"
+                      [attr.aria-pressed]="selectedCoachId() === coach.id"
+                      [disabled]="isSeatsLoading()"
+                      (click)="getSeats(coach)"
+                    >
+                      <span class="coach-option-top">
+                        <span class="coach-class">{{ coach.class }}</span>
+                        <span class="coach-number">Coach {{ coach.number }}</span>
+                      </span>
+                      <strong>{{ coach.seatCount }} seats</strong>
+                      <span class="coach-fare">
+                        {{ coach.price | currency:'GEL':'symbol-narrow':'1.2-2' }}
+                        <small>per seat</small>
+                      </span>
+                    </button>
+                  }
+                </div>
+              } @else {
+                <div class="booking-empty">
+                  <h3>No coaches are listed</h3>
+                  <p>Please check back later or choose another train.</p>
+                </div>
+              }
+            </section>
+
+            <section class="booking-section seat-section" aria-labelledby="seat-title">
+              <div class="booking-section-heading">
+                <div>
+                  <p class="booking-kicker">Step 2</p>
+                  <h2 id="seat-title">Pick your seats</h2>
+                </div>
+                @if (selectedCoach()) {
+                  <span class="section-count">{{ selectedSeats().length }} selected</span>
+                }
+              </div>
+
+              @if (selectedCoach(); as coach) {
+                <div class="seat-coach-heading">
+                  <div>
+                    <strong>{{ coach.class }}</strong>
+                    <span>Coach {{ coach.number }}</span>
+                  </div>
+                  <span>{{ coach.seatCount }} seats</span>
+                </div>
+
+                @if (isSeatsLoading()) {
+                  <div class="seat-state" role="status">
+                    <span class="booking-spinner" aria-hidden="true"></span>
+                    <span>Finding available seats…</span>
+                  </div>
+                } @else if (seatErrorMessage()) {
+                  <div class="booking-empty booking-empty--error" role="alert">
+                    <p>{{ seatErrorMessage() }}</p>
+                  <button
+                    type="button"
+                    class="booking-button booking-button--secondary"
+                    (click)="getSeats(coach)"
+                  >
+                      Try again
+                    </button>
+                  </div>
+                } @else if (seats().length) {
+                  <div class="seat-legend" aria-label="Seat key">
+                    <span><i class="seat-dot" aria-hidden="true"></i> Available</span>
+                    <span><i class="seat-dot seat-dot--selected" aria-hidden="true"></i> Selected</span>
+                  </div>
+
+                  <div class="seat-map">
+                    <div class="seat-map-label">Front of coach</div>
+                    <div class="seat-grid" role="group" [attr.aria-label]="'Seats in coach ' + coach.number">
+                      @for (seat of seats(); track seat.id) {
+                        <button
+                          type="button"
+                          class="seat-option"
+                          [class.seat-option--selected]="seatId().includes(seat.id)"
+                          [attr.aria-pressed]="seatId().includes(seat.id)"
+                          [attr.aria-label]="'Seat ' + seat.number + (seatId().includes(seat.id) ? ', selected' : ', available')"
+                          (click)="toggleSeat(seat.id)"
+                        >
+                          {{ seat.number }}
+                        </button>
+                      }
+                    </div>
+                  </div>
+                } @else {
+                  <div class="booking-empty">
+                    <h3>No seats available</h3>
+                    <p>Choose another coach to see its available seats.</p>
+                  </div>
+                }
+              } @else {
+                <div class="booking-empty">
+                  <h3>Your seat map will appear here</h3>
+                  <p>Choose a coach above to view and select available seats.</p>
+                </div>
+              }
+            </section>
+          </div>
+
+          <aside class="booking-summary" aria-labelledby="summary-title">
+            <p class="booking-kicker">Almost there</p>
+            <h2 id="summary-title">Booking summary</h2>
+
+            <label class="travel-date-field" for="travel-date">
+              <span>Travel date</span>
+              <input
+                id="travel-date"
+                type="date"
+                [value]="travelDate()"
+                [attr.aria-invalid]="bookingAttempted() && !travelDate()"
+                (change)="setTravelDate($event)"
+              />
+            </label>
+
+            <div class="summary-seats">
+              <div class="summary-label">
+                <span>Selected seats</span>
+                <strong>{{ selectedSeats().length }}</strong>
+              </div>
+              @if (selectedSeats().length) {
+                <div class="selected-seat-list">
+                  @for (seat of selectedSeats(); track seat.id) {
+                    <span class="selected-seat-code">{{ seat.number }}</span>
+                  }
+                </div>
+              } @else {
+                <p class="summary-placeholder">Your seats will appear here.</p>
+              }
+            </div>
+
+            @if (selectedCoach(); as coach) {
+              <div class="summary-fare">
+                <span>{{ coach.class }} · {{ selectedSeats().length }} ×
+                  {{ coach.price | currency:'GEL':'symbol-narrow':'1.2-2' }}</span>
+                <strong>{{ totalPrice() | currency:'GEL':'symbol-narrow':'1.2-2' }}</strong>
+              </div>
+            }
+
+            @if (bookingErrorMessage()) {
+              <p class="booking-message booking-message--error" role="alert">
+                {{ bookingErrorMessage() }}
+              </p>
+            }
+            @if (bookingSucceeded()) {
+              <p class="booking-message booking-message--success" role="status">
+                Booking confirmed@if (bookingReference()) { · Reference #{{ bookingReference() }} }.
+              </p>
+            }
+
+            <button
+              type="button"
+              class="booking-button booking-button--primary"
+              [disabled]="isBooking()"
+              (click)="postBooking()"
+            >
+              {{ isBooking() ? 'Confirming…' : 'Confirm booking' }}
+            </button>
+          </aside>
+        </div>
+      }
+    }
+  </div>
+</main>

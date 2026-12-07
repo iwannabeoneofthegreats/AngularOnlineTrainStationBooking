@@ -69,3 +69,7 @@ export interface ChangePasswordRequest {
   currentPassword: string;
   newPassword: string;
 }
+
+export interface DeleteProfileResponse {
+  data: number
+}

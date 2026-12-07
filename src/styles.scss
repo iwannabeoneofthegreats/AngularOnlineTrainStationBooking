@@ -69,6 +69,7 @@ a {
 button,
 .booking-button,
 .hero-action,
+.schedule-book-action,
 .account-actions a {
   position: relative;
   isolation: isolate;
@@ -77,6 +78,7 @@ button,
 button::after,
 .booking-button::after,
 .hero-action::after,
+.schedule-book-action::after,
 .account-actions a::after {
   position: absolute;
   z-index: 1;
@@ -105,6 +107,7 @@ button::after,
 button:hover::after,
 .booking-button:hover::after,
 .hero-action:hover::after,
+.schedule-book-action:hover::after,
 .account-actions a:hover::after {
   opacity: 1;
 }
@@ -190,6 +193,64 @@ button:hover::after,
     opacity: 1;
     translate: 0 0;
   }
+}
+
+@keyframes booking-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes booking-seat-pick {
+  50% {
+    transform: scale(1.08);
+  }
+}
+
+.booking-page .booking-heading,
+.booking-page .booking-main > .journey-card,
+.booking-page .booking-main > .booking-section,
+.booking-page .booking-summary,
+.booking-page .booking-state {
+  animation: booking-arrive 560ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.booking-page .booking-main > .booking-section:nth-of-type(2) {
+  animation-delay: 90ms;
+}
+
+.booking-page .booking-main > .booking-section:nth-of-type(3) {
+  animation-delay: 170ms;
+}
+
+.booking-page .booking-summary {
+  animation-delay: 120ms;
+}
+
+.booking-page .coach-option {
+  animation: booking-arrive 420ms ease both;
+}
+
+.booking-page .coach-option:nth-child(2) {
+  animation-delay: 50ms;
+}
+
+.booking-page .coach-option:nth-child(3) {
+  animation-delay: 100ms;
+}
+
+.booking-page .coach-option:nth-child(4) {
+  animation-delay: 150ms;
+}
+
+.booking-page .seat-option--selected {
+  animation: booking-seat-pick 220ms ease-out;
 }
 
 @keyframes page-gradient-flow {
@@ -985,19 +1046,35 @@ button:hover::after,
 
   .destination-card,
   .destination-art svg,
-  .booking-button {
+  .booking-button,
+  .schedule-book-action {
     transition: none;
   }
 
   button::after,
   .booking-button::after,
   .hero-action::after,
+  .schedule-book-action::after,
   .account-actions a::after {
     animation: none;
     transition: none;
   }
 
   .booking-button:hover {
+    transform: none;
+  }
+
+  .booking-page .booking-heading,
+  .booking-page .booking-main > .journey-card,
+  .booking-page .booking-main > .booking-section,
+  .booking-page .booking-summary,
+  .booking-page .booking-state,
+  .booking-page .coach-option,
+  .booking-page .seat-option--selected {
+    animation: none;
+  }
+
+  .booking-page .coach-option:hover:not(:disabled) {
     transform: none;
   }
 }

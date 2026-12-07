@@ -16,6 +16,11 @@ export const routes: Routes = [
     },
 
     {
+        path: 'booking/:trainId/:scheduleId',
+        loadComponent: () => import('./pages/booking/booking').then(m => m.Booking)
+    },
+
+    {
         path: 'auth/register', loadComponent: () => import('./auth/register/register').then(m => m.Register)
     },
 
