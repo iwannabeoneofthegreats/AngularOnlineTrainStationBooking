@@ -1,5 +1,5 @@
 
-import { Component, DestroyRef, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AuthService } from '../auth-service';
 import {
@@ -9,12 +9,14 @@ import {
 import { finalize, timer } from 'rxjs';
 import { TokenService } from '../../services/token-service';
 import { Router, RouterLink } from '@angular/router';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 
 @Component({
   selector: 'app-register',
-  imports: [RouterLink],
+  imports: [RouterLink, ReactiveFormsModule],
   templateUrl: './register.html',
   styleUrl: './register.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Register {
 
@@ -26,16 +28,34 @@ export class Register {
   isLoading = signal(false);
   isVerificationLoading = signal(false);
 
-  firstName = signal('');
-  lastName = signal('');
-  email = signal('');
-  password = signal('');
+  registerForm = new FormGroup({
+    firstName: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required],
+    }),
+    lastName: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required],
+    }),
+    email: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required, Validators.email],
+    }),
+    password: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required, Validators.minLength(8)],
+    }),
+  });
+  verificationForm = new FormGroup({
+    verificationCode: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required],
+    }),
+  });
 
   showPassword = signal(false);
   showVerification = signal(false);
   showVerificationSuccess = signal(false);
-
-  verificationCode = signal('');
 
   errorMessage = signal('');
   successMessage = signal('');
@@ -43,11 +63,17 @@ export class Register {
   register() {
     if (this.isLoading()) return;
 
+    if (this.registerForm.invalid) {
+      this.registerForm.markAllAsTouched();
+      return;
+    }
+
+    const { firstName, lastName, email, password } = this.registerForm.getRawValue();
     const body: RegisterRequest = {
-      firstName: this.firstName().trim(),
-      lastName: this.lastName().trim(),
-      email: this.email().trim(),
-      password: this.password()
+      firstName: firstName.trim(),
+      lastName: lastName.trim(),
+      email: email.trim(),
+      password,
     };
 
     this.errorMessage.set('');
@@ -80,14 +106,15 @@ export class Register {
   verification() {
     if (this.isVerificationLoading()) return;
 
-    if (!this.verificationCode().trim()) {
-      this.errorMessage.set('Please enter your verification code.');
+    if (this.verificationForm.invalid) {
+      this.verificationForm.markAllAsTouched();
       return;
     }
 
+    const code = this.verificationForm.controls.verificationCode.value;
     const body: VerificationRequest = {
-      email: this.email().trim(),
-      code: this.verificationCode().trim()
+      email: this.registerForm.controls.email.value.trim(),
+      code: code.trim(),
     };
 
     this.errorMessage.set('');

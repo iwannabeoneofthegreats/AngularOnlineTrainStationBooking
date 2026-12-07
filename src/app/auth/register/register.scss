@@ -260,6 +260,10 @@
   box-shadow: 0 0 0 3px rgba(24, 120, 236, 0.12);
 }
 
+.form-field input.input-invalid {
+  border-color: #d86f72;
+}
+
 .form-field small {
   color: var(--color-graphite);
   font-size: 12px;

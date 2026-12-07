@@ -1,4 +1,4 @@
-import { Component, DestroyRef, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { AuthService } from '../auth-service';
@@ -6,12 +6,14 @@ import { LoginRequest } from '../../models/auth.model';
 import { TokenService } from '../../services/token-service';
 import { timer } from 'rxjs';
 import { UsersService } from '../../services/users-service';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 
 @Component({
   selector: 'app-login',
-  imports: [],
+  imports: [ReactiveFormsModule],
   templateUrl: './login.html',
   styleUrl: './login.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Login {
   private service = inject(AuthService);
@@ -20,8 +22,16 @@ export class Login {
   private router = inject(Router);
   private destroyRef = inject(DestroyRef);
 
-  email = signal('');
-  password = signal('');
+  loginForm = new FormGroup({
+    email: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required, Validators.email],
+    }),
+    password: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required],
+    }),
+  });
   showPassword = signal(false);
   showLoginSuccess = signal(false);
   errorMessage = signal('');
@@ -30,18 +40,17 @@ export class Login {
   login() {
     if (this.isLoading()) return;
 
-    const email = this.email().trim();
-    const password = this.password();
-
-    if (!email || !password) {
-      this.errorMessage.set('Enter your email and password.');
+    if (this.loginForm.invalid) {
+      this.loginForm.markAllAsTouched();
       return;
     }
 
-    const body: LoginRequest = { email, password };
+    const { email, password } = this.loginForm.getRawValue();
+    const body: LoginRequest = { email: email.trim(), password };
 
     this.errorMessage.set('');
     this.isLoading.set(true);
+    this.loginForm.disable();
 
     this.service.signIn(body).subscribe({
       next: (res) => {
@@ -49,6 +58,7 @@ export class Login {
           res.data.accessToken,
           res.data.refreshToken
         );
+        this.loginForm.enable();
         this.isLoading.set(false);
         this.showLoginSuccess.set(true);
 
@@ -84,6 +94,7 @@ export class Login {
               : 'Sign in failed. Please try again.'
         );
         this.isLoading.set(false);
+        this.loginForm.enable();
       }
     });
   }
