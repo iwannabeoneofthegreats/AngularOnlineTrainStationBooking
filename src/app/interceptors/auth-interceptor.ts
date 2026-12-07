@@ -1,11 +1,14 @@
 import { HttpInterceptorFn } from '@angular/common/http';
-import { environment } from '../../environments/environment';
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
+  const token = localStorage.getItem('accessToken');
+
   const modifiedReq = req.clone({
     setHeaders: {
       accept: '*/*',
-      Authorization: `Bearer ${environment.BearerToken}`
+      ...(token && {
+        Authorization: `Bearer ${token}`
+      })
     }
   });
 

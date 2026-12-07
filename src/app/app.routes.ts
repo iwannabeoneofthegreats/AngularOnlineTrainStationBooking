@@ -1,6 +1,5 @@
 import { Routes } from '@angular/router';
 import { Main } from './pages/main/main';
-import { Trains } from './pages/trains/trains';
 
 export const routes: Routes = [
 
@@ -22,6 +21,10 @@ export const routes: Routes = [
 
     {
         path: 'auth/login', loadComponent: () => import('./auth/login/login').then(m => m.Login)
+    },
+
+    {
+        path: 'profile', loadComponent: () => import('./pages/profile/profile').then(m => m.Profile)
     }
 
     

@@ -5,6 +5,7 @@ import { AuthService } from '../auth-service';
 import { LoginRequest } from '../../models/auth.model';
 import { TokenService } from '../../services/token-service';
 import { timer } from 'rxjs';
+import { UsersService } from '../../services/users-service';
 
 @Component({
   selector: 'app-login',
@@ -14,6 +15,7 @@ import { timer } from 'rxjs';
 })
 export class Login {
   private service = inject(AuthService);
+  private userService = inject(UsersService)
   private tokenService = inject(TokenService);
   private router = inject(Router);
   private destroyRef = inject(DestroyRef);
@@ -55,6 +57,23 @@ export class Login {
           .subscribe(() => {
             void this.router.navigate(['/']);
           });
+
+        this.userService.getUsersMe().subscribe({
+          next: (userRes) => {
+            this.userService.profile.set(userRes.data)
+            this.router.navigate(['/'])
+          },
+          error: (err) => {
+            this.errorMessage.set(
+              err.status === 0
+              ? 'Unable to connect to the server. Please check your internet connection.'
+              : err.status === 401
+              ? 'Your session could not be verified. Please sign in again.'
+              : 'Login succeeded, but we could not load your profile. Please try again.'
+            )
+            this.tokenService.removeTokens();
+          }
+        })
       },
       error: (err) => {
         this.errorMessage.set(

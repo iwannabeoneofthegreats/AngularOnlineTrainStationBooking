@@ -26,8 +26,8 @@
           </p>
         </div>
         <nav class="hero-actions" aria-label="Train details">
-          <a class="hero-action hero-action--light" href="#coaches">Coach classes</a>
-          <a class="hero-action hero-action--outline" href="#schedules">View schedules</a>
+          <a class="hero-action hero-action--light" href="#coaches" (click)="scrollToSection('coaches', $event)">Coach classes</a>
+          <a class="hero-action hero-action--outline" href="#schedules" (click)="scrollToSection('schedules', $event)">View schedules</a>
         </nav>
       } @else if (isLoading()) {
         <div class="hero-copy">

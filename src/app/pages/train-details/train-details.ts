@@ -25,6 +25,16 @@ export class TrainDetails implements OnInit {
   hasError = signal(false);
   errorMessage = signal('');
 
+  scrollToSection(sectionId: 'coaches' | 'schedules', event: MouseEvent): void {
+    event.preventDefault();
+    window.history.pushState(null, '', `#${sectionId}`);
+
+    document.getElementById(sectionId)?.scrollIntoView({
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+      block: 'start',
+    });
+  }
+
   getTrainDetails() {
     const id = Number(this.route.snapshot.paramMap.get('id'));
 

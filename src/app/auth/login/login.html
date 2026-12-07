@@ -65,6 +65,7 @@
             autocomplete="email"
             placeholder="you@example.com"
             required
+            [disabled]="isLoading()"
             [value]="email()"
             (input)="email.set($any($event.target).value)"
           />
@@ -80,6 +81,7 @@
               autocomplete="current-password"
               placeholder="Enter your password"
               required
+              [disabled]="isLoading()"
               [value]="password()"
               (input)="password.set($any($event.target).value)"
             />

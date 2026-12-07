@@ -1,3 +1,22 @@
+export interface UserDetails {
+  phoneNumber: string | null;
+  address: string | null;
+  dob: string | null;
+  pictureUrl: string | null;
+}
+
+export interface User {
+  id: number;
+  email: string;
+  firstName: string;
+  lastName: string;
+  details: UserDetails;
+}
+
+export interface UserProfileResponse {
+  data: User;
+}
+
 export interface RegisterResponse {
     data: string
 }
@@ -30,4 +49,23 @@ export interface LoginRequest {
 
 export interface LoginResponse {
     data: Verify
+}
+
+export interface UserRequest {
+  firstName: string;
+  lastName: string;
+  email: string;
+  phoneNumber: string;
+  address: string;
+  pictureUrl: string;
+  dateOfBirth: string;
+}
+
+export interface UserUpdateResponse {
+  data: number;
+}
+
+export interface ChangePasswordRequest {
+  currentPassword: string;
+  newPassword: string;
 }

@@ -186,6 +186,95 @@
           }
         </section>
       </div>
+
+      <section class="profile-information profile-security" aria-labelledby="security-heading">
+        <div class="information-heading">
+          <div>
+            <p class="section-kicker">Account security</p>
+            <h2 id="security-heading">Change password</h2>
+          </div>
+        </div>
+
+        <p class="password-description">
+          Choose a new password with at least 8 characters.
+        </p>
+
+        <form class="information-grid password-form" [formGroup]="passwordForm" (ngSubmit)="changePassword()">
+          <label class="information-item password-field">
+            <span>Current password</span>
+            <input
+              type="password"
+              formControlName="currentPassword"
+              autocomplete="current-password"
+              required
+              [attr.aria-invalid]="passwordForm.controls.currentPassword.invalid && passwordForm.controls.currentPassword.touched"
+              aria-describedby="current-password-error"
+            />
+            <span class="field-error" id="current-password-error" aria-live="polite">
+              @if (passwordForm.controls.currentPassword.touched && passwordForm.controls.currentPassword.hasError('required')) {
+                Enter your current password.
+              }
+            </span>
+          </label>
+
+          <label class="information-item password-field">
+            <span>New password</span>
+            <input
+              type="password"
+              formControlName="newPassword"
+              autocomplete="new-password"
+              required
+              minlength="8"
+              [attr.aria-invalid]="passwordForm.controls.newPassword.invalid && passwordForm.controls.newPassword.touched"
+              aria-describedby="new-password-hint new-password-error"
+            />
+            <span class="field-hint" id="new-password-hint">At least 8 characters.</span>
+            <span class="field-error" id="new-password-error" aria-live="polite">
+              @if (passwordForm.controls.newPassword.touched && passwordForm.controls.newPassword.hasError('required')) {
+                Enter a new password.
+              } @else if (passwordForm.controls.newPassword.touched && passwordForm.controls.newPassword.hasError('minlength')) {
+                Your new password must be at least 8 characters.
+              }
+            </span>
+          </label>
+
+          <label class="information-item password-field">
+            <span>Confirm new password</span>
+            <input
+              type="password"
+              formControlName="confirmPassword"
+              autocomplete="new-password"
+              required
+              [attr.aria-invalid]="(passwordForm.controls.confirmPassword.invalid || passwordForm.hasError('passwordMismatch')) && passwordForm.controls.confirmPassword.touched"
+              aria-describedby="confirm-password-error"
+            />
+            <span class="field-error" id="confirm-password-error" aria-live="polite">
+              @if (passwordForm.controls.confirmPassword.touched && passwordForm.controls.confirmPassword.hasError('required')) {
+                Confirm your new password.
+              } @else if (passwordForm.controls.confirmPassword.touched && passwordForm.hasError('passwordMismatch')) {
+                The passwords do not match.
+              }
+            </span>
+          </label>
+
+          <div class="information-item information-item--wide profile-form-actions">
+            <button type="submit" class="profile-action profile-save-button" [disabled]="isChangingPassword()">
+              {{ isChangingPassword() ? 'Changing password...' : 'Update password' }}
+            </button>
+          </div>
+        </form>
+
+        @if (passwordChangeMessage()) {
+          <p
+            class="password-change-message"
+            [class.password-change-message--success]="passwordChangeSucceeded()"
+            [class.password-change-message--error]="!passwordChangeSucceeded()"
+            role="status"
+          >
+            {{ passwordChangeMessage() }}
+          </p>
+        }
+      </section>
     </section>
   } @else {
     <section class="profile-empty">
