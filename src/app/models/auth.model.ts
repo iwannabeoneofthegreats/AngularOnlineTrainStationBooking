@@ -73,3 +73,16 @@ export interface ChangePasswordRequest {
 export interface DeleteProfileResponse {
   data: number
 }
+
+export interface ForgotPasswordResponse {
+  data: string
+}
+
+export interface ResetPasswordRequest {
+  token: string;
+  password: string;
+}
+
+export interface ResetPasswordResponse {
+  data: number
+}

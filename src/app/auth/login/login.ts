@@ -4,9 +4,11 @@ import { Router } from '@angular/router';
 import { AuthService } from '../auth-service';
 import { LoginRequest } from '../../models/auth.model';
 import { TokenService } from '../../services/token-service';
-import { timer } from 'rxjs';
+import { finalize, timer } from 'rxjs';
 import { UsersService } from '../../services/users-service';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { MainService } from '../../services/main-service';
+import { email } from '@angular/forms/signals';
 
 @Component({
   selector: 'app-login',
@@ -17,10 +19,42 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 })
 export class Login {
   private service = inject(AuthService);
+  private mainService = inject(MainService)
   private userService = inject(UsersService)
   private tokenService = inject(TokenService);
   private router = inject(Router);
   private destroyRef = inject(DestroyRef);
+
+  showForgotPassword = signal(false)
+  forgotPasswordEmail = signal('')
+  forgotPasswordMessage = signal('')
+  forgotPasswordError = signal('')
+  isSendingReset = signal(false)
+
+  forgotPassword(): void {
+
+    const email = this.forgotPasswordEmail().trim()
+    this.forgotPasswordError.set('')
+    this.forgotPasswordMessage.set('')
+
+    if(!email){
+      this.forgotPasswordError.set('Please enter your Email.')
+      return
+    }
+
+    this.isSendingReset.set(true)
+
+    this.mainService.forgotPassword(email).pipe(finalize(() => this.isSendingReset.set(false))).subscribe({
+      next: (res) => {
+        this.forgotPasswordMessage.set(res.data)
+      },
+      error: (err) => {
+        this.forgotPasswordError.set('Something went wrong, please try again')
+        console.log(err);
+      }
+    })
+
+  }
 
   loginForm = new FormGroup({
     email: new FormControl('', {

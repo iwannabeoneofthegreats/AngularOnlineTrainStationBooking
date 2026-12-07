@@ -119,6 +119,66 @@
           </small>
         </div>
 
+        @if (!showForgotPassword()) {
+          <button class="forgot-password-toggle" type="button" (click)="showForgotPassword.set(true)">
+            Forgot password?
+          </button>
+        } @else {
+          <div class="forgot-password-form">
+            <div class="forgot-password-heading">
+              <span class="forgot-password-kicker">Account recovery</span>
+              <h3>Reset your password</h3>
+              <p>Enter the email address linked to your account and we’ll send you a reset link.</p>
+            </div>
+
+            <label class="forgot-password-field" for="forgot-password-email">
+              <span>Email address</span>
+              <input
+                id="forgot-password-email"
+                type="email"
+                autocomplete="email"
+                placeholder="you@example.com"
+                [value]="forgotPasswordEmail()"
+                [class.forgot-password-input--invalid]="!!forgotPasswordError()"
+                [attr.aria-invalid]="!!forgotPasswordError()"
+                [attr.aria-describedby]="forgotPasswordError() ? 'forgot-password-error' : forgotPasswordMessage() ? 'forgot-password-success' : null"
+                (input)="forgotPasswordEmail.set($any($event.target).value); forgotPasswordError.set('')"
+                (keydown.enter)="$event.preventDefault(); forgotPassword()"
+              />
+            </label>
+
+            <div class="forgot-password-actions">
+              <button
+                class="forgot-password-submit"
+                type="button"
+                [disabled]="isSendingReset()"
+                (click)="forgotPassword()"
+              >
+                {{ isSendingReset() ? 'Sending…' : 'Send reset link' }}
+              </button>
+              <button
+                class="forgot-password-cancel"
+                type="button"
+                (click)="showForgotPassword.set(false); forgotPasswordError.set(''); forgotPasswordMessage.set('')"
+              >
+                Back to sign in
+              </button>
+            </div>
+
+            @if (forgotPasswordMessage()) {
+              <p id="forgot-password-success" class="forgot-password-feedback forgot-password-feedback--success" role="status">
+                {{ forgotPasswordMessage() }}
+              </p>
+            }
+
+            @if (forgotPasswordError()) {
+              <p id="forgot-password-error" class="forgot-password-feedback forgot-password-feedback--error" role="alert">
+                {{ forgotPasswordError() }}
+              </p>
+            }
+          </div>
+        }
+
         <button class="create-account-button" type="submit" [disabled]="isLoading()">
           @if (isLoading()) {
             Signing in…

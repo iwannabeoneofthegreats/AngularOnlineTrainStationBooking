@@ -3,6 +3,7 @@ import { inject, Injectable, signal } from '@angular/core';
 import { BookingRequest, BookingResponse, BookingsResponse, ScheduleResponse, SeatsApiResponse, TrainApiResponse, TrainDetailsApiResponse } from '../models/trains.model';
 import { environment } from '../../environments/environment.development';
 import { Observable } from 'rxjs';
+import { ForgotPasswordResponse, ResetPasswordRequest, ResetPasswordResponse } from '../models/auth.model';
 
 @Injectable({
   providedIn: 'root',
@@ -64,5 +65,18 @@ export class MainService {
   getBookings(Take: number = 5, Page: number = 1): Observable<BookingsResponse> {
     return this.http.get<BookingsResponse>(`${this.base_url}/bookings/?Take=${Take}&Page=${Page}`)
   }
+
+  forgotPassword(email: string): Observable<ForgotPasswordResponse> {
+    return this.http.post<ForgotPasswordResponse>(`${this.base_url}/auth/forget-password/${encodeURIComponent(email)}`,
+      {}
+    );
+  }
+
+  resetPassword(body: ResetPasswordRequest): Observable<ResetPasswordResponse> {
+    return this.http.put<ResetPasswordResponse>(`${this.base_url}/auth/reset-password`,
+      body
+    )
+  }
+
 
 }

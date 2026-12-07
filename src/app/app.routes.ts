@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { Main } from './pages/main/main';
+import { NotFoundError } from 'rxjs';
 
 export const routes: Routes = [
 
@@ -30,6 +31,14 @@ export const routes: Routes = [
 
     {
         path: 'profile', loadComponent: () => import('./pages/profile/profile').then(m => m.Profile)
+    },
+
+    {
+        path: 'auth/reset-password', loadComponent: () => import('./pages/reset-password/reset-password').then(m => m.ResetPassword)
+    },
+
+    {
+        path: '**', component: NotFoundError
     }
 
     

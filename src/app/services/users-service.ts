@@ -1,7 +1,7 @@
 import { inject, Injectable, signal } from '@angular/core';
 import { environment } from '../../environments/environment.development';
 import { HttpClient } from '@angular/common/http';
-import { ChangePasswordRequest, User, UserProfileResponse, UserRequest, UserUpdateResponse } from '../models/auth.model';
+import { ChangePasswordRequest, ForgotPasswordResponse, ResetPasswordRequest, ResetPasswordResponse, User, UserProfileResponse, UserRequest, UserUpdateResponse } from '../models/auth.model';
 import { Observable } from 'rxjs';
 
 @Injectable({
@@ -45,6 +45,5 @@ export class UsersService {
     )
   }
 
-  
 
 }
