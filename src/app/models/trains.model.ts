@@ -101,3 +101,7 @@ export interface BookingData {
 export interface BookingsResponse {
   data: BookingData;
 }
+
+export interface DeleteBookingResponse {
+  data: number
+}

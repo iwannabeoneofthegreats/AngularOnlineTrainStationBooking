@@ -51,6 +51,9 @@ export class Profile implements OnInit {
   bookingsCurrentPage = signal(0);
   bookingsHasMore = signal(false);
   bookingsTotalCount = signal(0);
+  confirmingBookingDeletionId = signal<number | null>(null);
+  deletingBookingId = signal<number | null>(null);
+  deleteBookingErrorMessage = signal('');
 
   firstName = signal('');
   lastName = signal('');
@@ -128,6 +131,46 @@ export class Profile implements OnInit {
 
   retryBookings(): void {
     this.loadBookings(Math.max(1, this.bookingsCurrentPage() + 1));
+  }
+
+  requestBookingDeletion(id: number): void {
+    if (this.deletingBookingId() !== null) return;
+
+    this.deleteBookingErrorMessage.set('');
+    this.confirmingBookingDeletionId.set(id);
+  }
+
+  cancelBookingDeletion(): void {
+    if (this.deletingBookingId() !== null) return;
+
+    this.confirmingBookingDeletionId.set(null);
+    this.deleteBookingErrorMessage.set('');
+  }
+
+  deleteBooking(id: number): void {
+    if (this.confirmingBookingDeletionId() !== id || this.deletingBookingId() !== null) return;
+
+    this.deleteBookingErrorMessage.set('');
+    this.deletingBookingId.set(id);
+    this.mainService.deleteBookings(id).subscribe({
+      next: () => {
+        this.bookings.update((current) => current.filter((booking) => booking.id !== id));
+        this.bookingsTotalCount.update((count) => Math.max(0, count - 1));
+        this.confirmingBookingDeletionId.set(null);
+        this.deletingBookingId.set(null);
+      },
+      error: (err) => {
+        console.error('Failed to delete booking:', err);
+        this.deleteBookingErrorMessage.set(
+          err.status === 0
+            ? 'Unable to connect to the server. Check your connection and try again.'
+            : err.status === 401
+              ? 'Please sign in again and retry.'
+              : 'Unable to delete this booking. Please try again.',
+        );
+        this.deletingBookingId.set(null);
+      },
+    });
   }
 
   formatTravelDate(value: string): string {

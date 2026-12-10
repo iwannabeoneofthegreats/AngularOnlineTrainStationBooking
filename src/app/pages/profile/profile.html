@@ -246,11 +246,57 @@
                 @for (booking of bookings(); track booking.id) {
                   <article class="booking-card">
                     <div class="booking-card-heading">
-                      <span class="booking-card-reference">Booking #{{ booking.id }}</span>
-                      <time [attr.datetime]="booking.travelDate">
-                        {{ formatTravelDate(booking.travelDate) }}
-                      </time>
+                      <div class="booking-card-meta">
+                        <span class="booking-card-reference">Booking #{{ booking.id }}</span>
+                        <time [attr.datetime]="booking.travelDate">
+                          {{ formatTravelDate(booking.travelDate) }}
+                        </time>
+                      </div>
+                      @if (confirmingBookingDeletionId() !== booking.id) {
+                        <button
+                          type="button"
+                          class="booking-delete-button"
+                          [disabled]="deletingBookingId() !== null"
+                          (click)="requestBookingDeletion(booking.id)"
+                          aria-label="Delete booking {{ booking.id }}"
+                        >
+                          <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M9 3h6l1 2h4v2H4V5h4l1-2Zm-2 6h10l-1 10H8L7 9Zm3 2v6m4-6v6" />
+                          </svg>
+                          <span>Delete</span>
+                        </button>
+                      }
                     </div>
+
+                    @if (confirmingBookingDeletionId() === booking.id) {
+                      <div class="booking-delete-confirmation" role="alert" aria-live="polite">
+                        <div class="booking-delete-copy">
+                          <strong>Cancel this booking?</strong>
+                          <span>This action cannot be undone.</span>
+                          @if (deleteBookingErrorMessage()) {
+                            <p role="alert">{{ deleteBookingErrorMessage() }}</p>
+                          }
+                        </div>
+                        <div class="booking-delete-actions">
+                          <button
+                            type="button"
+                            class="booking-delete-cancel"
+                            [disabled]="deletingBookingId() === booking.id"
+                            (click)="cancelBookingDeletion()"
+                          >
+                            Keep booking
+                          </button>
+                          <button
+                            type="button"
+                            class="booking-delete-confirm"
+                            [disabled]="deletingBookingId() === booking.id"
+                            (click)="deleteBooking(booking.id)"
+                          >
+                            {{ deletingBookingId() === booking.id ? 'Deleting…' : 'Yes, delete' }}
+                          </button>
+                        </div>
+                      </div>
+                    }
 
                     <div class="booking-route">
                       <div>
