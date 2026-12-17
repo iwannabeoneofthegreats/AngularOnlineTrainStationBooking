@@ -38,6 +38,10 @@ export interface Verify {
     refreshToken: string;
 }
 
+export interface ResendEmailResponse {
+  data: number
+}
+
 export interface VerificationResponse {
     data: Verify
 }

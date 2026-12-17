@@ -1,6 +1,18 @@
 import { DOCUMENT } from '@angular/common';
-import { AfterViewInit, Component, inject, OnDestroy, signal } from '@angular/core';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import {
+  AfterViewInit,
+  Component,
+  inject,
+  OnDestroy,
+  signal
+} from '@angular/core';
+import {
+  NavigationEnd,
+  Router,
+  RouterLink,
+  RouterLinkActive
+} from '@angular/router';
+import { filter, Subscription } from 'rxjs';
 import { UsersService } from '../../services/users-service';
 
 @Component({
@@ -11,14 +23,50 @@ import { UsersService } from '../../services/users-service';
 })
 export class Navbar implements AfterViewInit, OnDestroy {
   private readonly document = inject(DOCUMENT);
+  private readonly userService = inject(UsersService);
+  private readonly router = inject(Router);
+
   isPastHero = signal(false);
+  isProfilePage = signal(false);
+  isMenuOpen = signal(false);
+
+  profile = this.userService.profile;
+
   private heroObserver?: IntersectionObserver;
-  private userService = inject(UsersService)
+  private routerSubscription?: Subscription;
 
-  profile = this.userService.profile
+  constructor() {
+    this.updateProfilePage();
 
-  ngAfterViewInit() {
-    const hero = this.document.querySelector('.hero-art, .trains-hero, .details-hero');
+    this.routerSubscription = this.router.events
+      .pipe(
+        filter((event) => event instanceof NavigationEnd)
+      )
+      .subscribe(() => {
+        this.updateProfilePage();
+        this.closeMenu();
+      });
+  }
+
+  toggleMenu(): void {
+    this.isMenuOpen.update((isOpen) => !isOpen);
+  }
+
+  closeMenu(): void {
+    this.isMenuOpen.set(false);
+  }
+
+  private updateProfilePage(): void {
+    this.isProfilePage.set(
+      this.router.url.startsWith('/profile')
+    );
+  }
+
+  ngAfterViewInit(): void {
+    const hero = this.document.querySelector(
+      '.hero-art, .trains-hero, .details-hero'
+    );
+
     if (!hero || typeof IntersectionObserver === 'undefined') {
       return;
     }
@@ -28,10 +76,12 @@ export class Navbar implements AfterViewInit, OnDestroy {
         this.isPastHero.set(!entry.isIntersecting);
       }
     });
+
     this.heroObserver.observe(hero);
   }
 
-  ngOnDestroy() {
+  ngOnDestroy(): void {
     this.heroObserver?.disconnect();
+    this.routerSubscription?.unsubscribe();
   }
 }

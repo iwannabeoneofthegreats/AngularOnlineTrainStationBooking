@@ -25,14 +25,7 @@ export class UsersService {
   }
 
   refreshProfile() {
-    this.getUsersMe().subscribe({
-      next: (res) => {
-        this.profile.set(res.data);
-      },
-      error: (err) => {
-        console.error('Failed to refresh profile:', err);
-      }
-    });
+    return this.getUsersMe();
   } 
 
   loadProfile() {

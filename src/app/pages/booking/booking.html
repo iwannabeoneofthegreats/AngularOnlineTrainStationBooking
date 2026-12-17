@@ -27,6 +27,20 @@
       @if (selectedSchedule(); as schedule) {
         <div class="booking-layout">
           <div class="booking-main">
+            @if (myBookingsErrorMessage()) {
+              <div class="booking-empty booking-empty--error" role="alert">
+                <p>{{ myBookingsErrorMessage() }}</p>
+                <button
+                  type="button"
+                  class="booking-button booking-button--secondary"
+                  [disabled]="isBookingsLoading()"
+                  (click)="loadMyBookings()"
+                >
+                  {{ isBookingsLoading() ? 'Checking…' : 'Check again' }}
+                </button>
+              </div>
+            }
+
             <section class="journey-card" aria-labelledby="journey-title">
               <div class="journey-card-heading">
                 <div>
@@ -142,16 +156,20 @@
                     <div class="seat-map-label">Front of coach</div>
                     <div class="seat-grid" role="group" [attr.aria-label]="'Seats in coach ' + coach.number">
                       @for (seat of seats(); track seat.id) {
-                        <button
-                          type="button"
-                          class="seat-option"
-                          [class.seat-option--selected]="seatId().includes(seat.id)"
-                          [attr.aria-pressed]="seatId().includes(seat.id)"
-                          [attr.aria-label]="'Seat ' + seat.number + (seatId().includes(seat.id) ? ', selected' : ', available')"
-                          (click)="toggleSeat(seat.id)"
-                        >
-                          {{ seat.number }}
-                        </button>
+                      <button
+                        type="button"
+                        class="seat-option"
+                        [class.seat-option--selected]="seatId().includes(seat.id)"
+                        [class.seat-option--booked]="isSeatBooked(seat.id)"
+                        [disabled]="isSeatBooked(seat.id)"
+                        [attr.aria-pressed]="seatId().includes(seat.id)"
+                        [attr.aria-label]="'Seat ' + seat.number +
+                          (isSeatBooked(seat.id) ? ', already booked' :
+                          seatId().includes(seat.id) ? ', selected' : ', available')"
+                        (click)="toggleSeat(seat.id)"
+                      >
+                        {{ seat.number }}
+                      </button>
                       }
                     </div>
                   </div>

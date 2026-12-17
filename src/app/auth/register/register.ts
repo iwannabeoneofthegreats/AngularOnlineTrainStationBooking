@@ -8,6 +8,7 @@ import {
 } from '../../models/auth.model';
 import { finalize, timer } from 'rxjs';
 import { TokenService } from '../../services/token-service';
+import { getApiErrorMessage } from '../../services/api-error-message';
 import { Router, RouterLink } from '@angular/router';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 
@@ -27,6 +28,7 @@ export class Register {
 
   isLoading = signal(false);
   isVerificationLoading = signal(false);
+  isResendingVerification = signal(false);
 
   registerForm = new FormGroup({
     firstName: new FormControl('', {
@@ -93,13 +95,55 @@ export class Register {
 
         error: (err) => {
           this.errorMessage.set(
-            err.status === 0
-              ? 'Unable to connect to the server.'
-              : err.status === 409
-                ? 'An account with this email already exists.'
-                : `Registration failed. Error: ${err.status}`
+            getApiErrorMessage(
+              err,
+              'We could not create your account. Check your details and try again.',
+              {
+                0: 'Could not reach the server. Check your internet connection and try again.',
+                400: 'Some details are missing or invalid. Review the form requirements and try again.',
+                409: 'An account with this email already exists. Sign in or use a different email address.',
+                422: 'Some details do not meet the account requirements. Review the form and try again.',
+              },
+            ),
           );
         }
+      });
+  }
+
+  resendVerificationEmail(): void {
+    if (this.isResendingVerification() || this.isVerificationLoading()) return;
+
+    const email = this.registerForm.controls.email.value.trim();
+    if (!email) {
+      this.errorMessage.set('Enter your email address before requesting a new code.');
+      return;
+    }
+
+    this.errorMessage.set('');
+    this.successMessage.set('');
+    this.isResendingVerification.set(true);
+
+    this.service.resendVerifyEmail(email)
+      .pipe(finalize(() => this.isResendingVerification.set(false)))
+      .subscribe({
+        next: () => {
+          this.successMessage.set('A new verification code has been sent to your email.');
+        },
+        error: (err) => {
+          this.errorMessage.set(
+            getApiErrorMessage(
+              err,
+              'We could not resend the verification code. Try again in a moment.',
+              {
+                0: 'Could not reach the server. Check your internet connection and try again.',
+                400: 'The email address is missing or invalid. Return to registration and check it.',
+                404: 'We could not find a pending registration for this email address. Register again to receive a code.',
+                409: 'This email address may already be verified. Try signing in instead.',
+                429: 'Too many verification requests. Wait a few minutes before requesting another code.',
+              },
+            ),
+          );
+        },
       });
   }
 
@@ -142,11 +186,16 @@ export class Register {
 
         error: (err) => {
           this.errorMessage.set(
-            err.status === 400
-              ? 'Invalid or expired verification code.'
-              : err.status === 0
-                ? 'Unable to connect to the server.'
-                : 'Verification failed. Please try again.'
+            getApiErrorMessage(
+              err,
+              'We could not verify your email. Check the code and try again.',
+              {
+                0: 'Could not reach the server. Check your internet connection and try again.',
+                400: 'That verification code is incorrect or has expired. Request a new code and try again.',
+                410: 'That verification code has expired. Request a new code and try again.',
+                429: 'Too many verification attempts. Wait a few minutes before trying again.',
+              },
+            ),
           );
         }
       });

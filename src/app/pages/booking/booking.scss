@@ -2,6 +2,15 @@
   display: block;
 }
 
+.seat-option--booked,
+.seat-option:disabled {
+  border-color: #c5c5c5;
+  background: #dedede;
+  color: #888;
+  cursor: not-allowed;
+  opacity: 0.8;
+}
+
 .booking-page {
   min-height: 100vh;
   padding-bottom: 56px;
@@ -314,31 +323,50 @@
 .travel-date-field {
   display: flex;
   flex-direction: column;
-  gap: 7px;
-  color: var(--color-ink);
-  font-size: 13px;
-  font-weight: 700;
-}
+  gap: 10px;
 
-.travel-date-field input {
-  width: 100%;
-  min-height: 46px;
-  padding: 0 11px;
-  border: 1px solid #d3deea;
-  border-radius: 10px;
-  outline: none;
-  background: #fff;
-  color: var(--color-ink);
-  font-size: 14px;
-}
+  span {
+    color: #343434;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
 
-.travel-date-field input:focus {
-  border-color: var(--color-blue);
-  box-shadow: 0 0 0 3px rgba(24, 120, 236, 0.12);
-}
+  input {
+    width: 100%;
+    min-height: 50px;
+    padding: 0 15px;
+    border: 1px solid #e5e5e5;
+    border-radius: 12px;
+    background: #fff;
+    color: #252525;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    outline: none;
+    cursor: pointer;
+    transition: border-color 200ms ease, box-shadow 200ms ease;
 
-.travel-date-field input[aria-invalid='true'] {
-  border-color: #c8444a;
+    &:hover {
+      border-color: #b9c5d1;
+    }
+
+    &:focus {
+      border-color: #6485a5;
+      box-shadow: 0 0 0 3px rgba(100, 133, 165, 0.12);
+    }
+
+    &::-webkit-calendar-picker-indicator {
+      width: 17px;
+      height: 17px;
+      cursor: pointer;
+      opacity: 0.65;
+    }
+
+    &[aria-invalid='true'] {
+      border-color: #c96b6b;
+    }
+  }
 }
 
 .summary-seats {

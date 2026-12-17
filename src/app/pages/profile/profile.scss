@@ -2,9 +2,15 @@
   display: block;
 }
 
+app-navbar .navbar {
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
 .profile-page {
   min-height: 100vh;
-  padding: 112px 24px 72px;
+  padding: 142px 24px 72px;
   background:
     radial-gradient(circle at 84% 12%, rgba(255, 210, 166, 0.42), transparent 16%),
     linear-gradient(135deg, #dceaff 0%, #f8ede3 48%, #dcefe9 100%);
@@ -264,6 +270,12 @@
 .profile-summary-footer span {
   font-size: 14px;
   font-weight: 800;
+}
+
+.profile-sign-out {
+  width: 100%;
+  margin-top: 18px;
+  cursor: pointer;
 }
 
 .profile-information {

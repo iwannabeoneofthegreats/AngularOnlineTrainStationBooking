@@ -1,8 +1,8 @@
-@import url('https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap');
 
 :root {
   color-scheme: light;
-  --font-sans: 'Nunito Sans', sans-serif;
+  --font-sans: 'Space Grotesk', sans-serif;
   --color-blue: #1878ec;
   --color-white: #ffffff;
   --color-cloud: #f6f6f6;
@@ -74,6 +74,8 @@ button,
   position: relative;
   isolation: isolate;
 }
+
+
 
 button::after,
 .booking-button::after,

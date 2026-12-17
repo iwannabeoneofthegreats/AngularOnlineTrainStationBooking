@@ -5,6 +5,7 @@ import { Schedule, Train } from '../../models/trains.model';
 import { finalize } from 'rxjs';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
+import { getApiErrorMessage } from '../../services/api-error-message';
 
 @Component({
   selector: 'app-main',
@@ -29,7 +30,8 @@ export class Main implements OnInit {
   origin = signal('')
   destination = signal('')
   departureDate = signal('');
-
+  successMessage = signal('');
+  isToastLeaving = signal(false);
 
   getTrains() {
     this.isLoading.set(true);
@@ -47,9 +49,13 @@ export class Main implements OnInit {
         error: (err) => {
           this.hasError.set(true);
           this.errorMessage.set(
-            err.status === 0
-              ? 'Unable to connect to the server. Check your internet connection.'
-              : `Failed to load trains. Error: ${err.status}`
+            getApiErrorMessage(
+              err,
+              'We could not load the train list. Try again in a moment.',
+              {
+                0: 'Could not reach the server. Check your internet connection and try again.',
+              },
+            ),
           );
         }
       });
@@ -80,11 +86,14 @@ export class Main implements OnInit {
         error: (err) => {
           this.hasSchedulesError.set(true);
           this.schedulesErrorMessage.set(
-            err.status === 0
-              ? 'Unable to connect to the server.'
-              : err.status === 404
-                ? 'Train schedules were not found.'
-                : `Failed to load schedules. Error: ${err.status}`
+            getApiErrorMessage(
+              err,
+              'We could not load schedules for this train. Try again in a moment.',
+              {
+                0: 'Could not reach the server. Check your internet connection and try again.',
+                404: 'We could not find schedules for this train. Choose another train or check back later.',
+              },
+            ),
           );
         }
       });
@@ -103,5 +112,22 @@ export class Main implements OnInit {
   ngOnInit() {
     this.getTrains();
     this.getSchedules();
+
+    const message = history.state?.successMessage;
+
+    if (message) {
+      this.successMessage.set(message);
+      this.isToastLeaving.set(false);
+
+      setTimeout(() => {
+        this.isToastLeaving.set(true);
+
+        setTimeout(() => {
+          this.successMessage.set('');
+          this.isToastLeaving.set(false);
+        }, 500);
+
+      }, 2500);
+    }
   }
 }

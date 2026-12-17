@@ -1,511 +1,544 @@
 
-<main class="profile-page">
-  @if (isLoading()) {
-    <section class="profile-empty">
-      <h2>Loading profile...</h2>
-    </section>
-  } @else if (profile(); as user) {
-    <section class="profile-container">
-      <header class="profile-heading">
-        <div>
-          <p class="eyebrow"><span></span> Your account</p>
-          <h1>My profile</h1>
-          <p class="profile-description">Manage your personal information and account details.</p>
-        </div>
+<div class="profile-wrapper">
+  <app-navbar />
 
-        <a routerLink="/trains" class="profile-action">
-          Browse trains
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M5 12h14M14 7l5 5-5 5" />
-          </svg>
-        </a>
-      </header>
-
-      <div class="profile-layout">
-        <aside class="profile-summary">
-          @if (user.details.pictureUrl) {
-            <img
-              [src]="user.details.pictureUrl"
-              alt="Profile picture"
-              class="profile-picture"
-            />
-          } @else {
-            <div class="profile-picture profile-picture--default" aria-label="Profile initials">
-              {{ user.firstName.charAt(0).toUpperCase() }}{{ user.lastName.charAt(0).toUpperCase() }}
-            </div>
-          }
-
-          <div class="profile-summary-copy">
-            <span class="profile-status"><span></span> Active traveller</span>
-            <h2>{{ user.firstName }} {{ user.lastName }}</h2>
-            <p>{{ user.email }}</p>
+  <main class="profile-page">
+    @if (isLoading()) {
+      <section class="profile-empty">
+        <h2>Loading profile...</h2>
+      </section>
+    } @else if (profileErrorMessage()) {
+      <section class="profile-empty" role="alert">
+        <h1>We couldn’t load your profile</h1>
+        <p>{{ profileErrorMessage() }}</p>
+        <button type="button" class="profile-action" [disabled]="isLoading()" (click)="loadProfile()">
+          Try again
+        </button>
+        <a routerLink="/auth/login" class="profile-action">Back to sign in</a>
+      </section>
+    } @else if (profile(); as user) {
+      <section class="profile-container">
+        <header class="profile-heading">
+          <div>
+            <p class="eyebrow"><span></span> Your account</p>
+            <h1>My profile</h1>
+            <p class="profile-description">Manage your personal information and account details.</p>
           </div>
 
-          <nav class="profile-section-nav" aria-label="Profile sections">
-            <button
-              type="button"
-              class="profile-nav-item"
-              [class.profile-nav-item--active]="activeSection() === 'profile'"
-              [attr.aria-current]="activeSection() === 'profile' ? 'page' : null"
-              (click)="selectSection('profile')"
-            >
-              <span>My Profile</span>
-              <small>Personal details</small>
-            </button>
-            <button
-              type="button"
-              class="profile-nav-item"
-              [class.profile-nav-item--active]="activeSection() === 'bookings'"
-              [attr.aria-current]="activeSection() === 'bookings' ? 'page' : null"
-              (click)="selectSection('bookings')"
-            >
-              <span>My Bookings</span>
-              <small>Tickets and journeys</small>
-            </button>
-            <button
-              type="button"
-              class="profile-nav-item"
-              [class.profile-nav-item--active]="activeSection() === 'settings'"
-              [attr.aria-current]="activeSection() === 'settings' ? 'page' : null"
-              (click)="selectSection('settings')"
-            >
-              <span>My Settings</span>
-              <small>Password and security</small>
-            </button>
-          </nav>
+          <a routerLink="/trains" class="profile-action">
+            Browse trains
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 12h14M14 7l5 5-5 5" />
+            </svg>
+          </a>
+        </header>
 
-          <div class="profile-summary-footer">
-            <div>
-              <strong>Account</strong>
-              <span>Passenger</span>
-            </div>
-            <div>
-              <strong>Member ID</strong>
-              <span>#{{ user.id }}</span>
-            </div>
-          </div>
-        </aside>
-
-        @if (activeSection() === 'profile') {
-        <section class="profile-information" aria-labelledby="personal-info-heading">
-          <div class="information-heading">
-            <div>
-              <p class="section-kicker">Account details</p>
-              <h2 id="personal-info-heading">Personal information</h2>
-            </div>
-            <span class="information-count">6 details</span>
-            @if (!isEditing()) {
-              <button type="button" class="profile-action profile-edit-button" (click)="editProfile()">
-                Edit profile
-              </button>
+        <div class="profile-layout">
+          <aside class="profile-summary">
+            @if (user.details.pictureUrl) {
+              <img
+                [src]="user.details.pictureUrl"
+                alt="Profile picture"
+                class="profile-picture"
+              />
+            } @else {
+              <div class="profile-picture profile-picture--default" aria-label="Profile initials">
+                {{ user.firstName.charAt(0).toUpperCase() }}{{ user.lastName.charAt(0).toUpperCase() }}
+              </div>
             }
-          </div>
 
-          @if (isEditing()) {
-            <form class="information-grid" (ngSubmit)="updateProfile()">
-              <label class="information-item">
-                <span>First name</span>
-                <input type="text"
-                  [ngModel]="firstName()"
-                  (ngModelChange)="firstName.set($event)"
-                  name="firstName"
-                  required
-                />
-              </label>
-
-              <label class="information-item">
-                <span>Last name</span>
-                <input type="text"
-                  [ngModel]="lastName()"
-                  (ngModelChange)="lastName.set($event)"
-                  name="lastName"
-                  required
-                />
-              </label>
-
-              <label class="information-item information-item--wide">
-                <span>Email address</span>
-                <input type="email"
-                  [ngModel]="email()"
-                  (ngModelChange)="email.set($event)"
-                  name="email"
-                  required
-                />
-              </label>
-
-              <label class="information-item">
-                <span>Phone number</span>
-                <input type="tel"
-                  [ngModel]="phoneNumber()"
-                  (ngModelChange)="phoneNumber.set($event)"
-                  name="phoneNumber"
-                />
-              </label>
-
-              <label class="information-item">
-                <span>Date of birth</span>
-                <input type="date"
-                  [ngModel]="dateOfBirth()"
-                  (ngModelChange)="dateOfBirth.set($event)"
-                  name="dateOfBirth"
-                />
-              </label>
-
-              <label class="information-item information-item--wide">
-                <span>Address</span>
-                <input type="text"
-                  [ngModel]="address()"
-                  (ngModelChange)="address.set($event)"
-                  name="address"
-                />
-              </label>
-
-              <label class="information-item information-item--wide">
-                <span>Profile picture URL</span>
-                <input type="url"
-                  [ngModel]="pictureUrl()"
-                  (ngModelChange)="pictureUrl.set($event)"
-                  name="pictureUrl"
-                />
-              </label>
-
-              <div class="information-item information-item--wide profile-form-actions">
-                <button type="submit" class="profile-action profile-save-button">
-                  Save changes
-                </button>
-
-                <button type="button" class="profile-action profile-cancel-button"
-                  (click)="isEditing.set(false)">
-                  Cancel
-                </button>
-              </div>
-            </form>
-          } @else {
-            <div class="information-grid">
-              <article class="information-item">
-                <span>First name</span>
-                <p>{{ user.firstName }}</p>
-              </article>
-
-              <article class="information-item">
-                <span>Last name</span>
-                <p>{{ user.lastName }}</p>
-              </article>
-
-              <article class="information-item information-item--wide">
-                <span>Email address</span>
-                <p>{{ user.email }}</p>
-              </article>
-
-              <article class="information-item">
-                <span>Phone number</span>
-                <p [class.missing]="!user.details.phoneNumber">
-                  {{ user.details.phoneNumber || 'Not provided' }}
-                </p>
-              </article>
-
-              <article class="information-item">
-                <span>Date of birth</span>
-                <p [class.missing]="!user.details.dob">
-                  {{ user.details.dob || 'Not provided' }}
-                </p>
-              </article>
-
-              <article class="information-item information-item--wide">
-                <span>Address</span>
-                <p [class.missing]="!user.details.address">
-                  {{ user.details.address || 'Not provided' }}
-                </p>
-              </article>
+            <div class="profile-summary-copy">
+              <span class="profile-status"><span></span> Active traveller</span>
+              <h2>{{ user.firstName }} {{ user.lastName }}</h2>
+              <p>{{ user.email }}</p>
             </div>
-          }
-        </section>
-        } @else if (activeSection() === 'bookings') {
-          <section class="profile-information" aria-labelledby="bookings-heading">
-            <div class="information-heading">
+
+            <nav class="profile-section-nav" aria-label="Profile sections">
+              <button
+                type="button"
+                class="profile-nav-item"
+                [class.profile-nav-item--active]="activeSection() === 'profile'"
+                [attr.aria-current]="activeSection() === 'profile' ? 'page' : null"
+                (click)="selectSection('profile')"
+              >
+                <span>My Profile</span>
+                <small>Personal details</small>
+              </button>
+              <button
+                type="button"
+                class="profile-nav-item"
+                [class.profile-nav-item--active]="activeSection() === 'bookings'"
+                [attr.aria-current]="activeSection() === 'bookings' ? 'page' : null"
+                (click)="selectSection('bookings')"
+              >
+                <span>My Bookings</span>
+                <small>Tickets and journeys</small>
+              </button>
+              <button
+                type="button"
+                class="profile-nav-item"
+                [class.profile-nav-item--active]="activeSection() === 'settings'"
+                [attr.aria-current]="activeSection() === 'settings' ? 'page' : null"
+                (click)="selectSection('settings')"
+              >
+                <span>My Settings</span>
+                <small>Password and security</small>
+              </button>
+            </nav>
+
+            <div class="profile-summary-footer">
               <div>
-                <p class="section-kicker">Your journeys</p>
-                <h2 id="bookings-heading">My Bookings</h2>
+                <strong>Account</strong>
+                <span>Passenger</span>
               </div>
-              <span class="information-count">{{ bookingsTotalCount() }} bookings</span>
+              <div>
+                <strong>Member ID</strong>
+                <span>#{{ user.id }}</span>
+              </div>
             </div>
+            <button type="button" class="profile-action profile-sign-out" (click)="signOut()">
+              Sign out
+            </button>
+          </aside>
 
-            @if (isBookingsLoading() && bookings().length === 0) {
-              <div class="profile-bookings-state" role="status" aria-live="polite">
-                <span class="bookings-spinner" aria-hidden="true"></span>
-                <p>Loading your bookings…</p>
-              </div>
-            } @else if (bookingsErrorMessage() && bookings().length === 0) {
-              <div class="profile-bookings-state profile-bookings-state--error" role="alert">
-                <h3>We couldn’t load your bookings</h3>
-                <p>{{ bookingsErrorMessage() }}</p>
-                <button type="button" class="profile-action" (click)="retryBookings()">Try again</button>
-              </div>
-            } @else if (bookings().length) {
-              <div class="booking-list">
-                @for (booking of bookings(); track booking.id) {
-                  <article class="booking-card">
-                    <div class="booking-card-heading">
-                      <div class="booking-card-meta">
-                        <span class="booking-card-reference">Booking #{{ booking.id }}</span>
-                        <time [attr.datetime]="booking.travelDate">
-                          {{ formatTravelDate(booking.travelDate) }}
-                        </time>
-                      </div>
-                      @if (confirmingBookingDeletionId() !== booking.id) {
-                        <button
-                          type="button"
-                          class="booking-delete-button"
-                          [disabled]="deletingBookingId() !== null"
-                          (click)="requestBookingDeletion(booking.id)"
-                          aria-label="Delete booking {{ booking.id }}"
-                        >
-                          <svg viewBox="0 0 24 24" aria-hidden="true">
-                            <path d="M9 3h6l1 2h4v2H4V5h4l1-2Zm-2 6h10l-1 10H8L7 9Zm3 2v6m4-6v6" />
-                          </svg>
-                          <span>Delete</span>
-                        </button>
-                      }
-                    </div>
-
-                    @if (confirmingBookingDeletionId() === booking.id) {
-                      <div class="booking-delete-confirmation" role="alert" aria-live="polite">
-                        <div class="booking-delete-copy">
-                          <strong>Cancel this booking?</strong>
-                          <span>This action cannot be undone.</span>
-                          @if (deleteBookingErrorMessage()) {
-                            <p role="alert">{{ deleteBookingErrorMessage() }}</p>
-                          }
-                        </div>
-                        <div class="booking-delete-actions">
-                          <button
-                            type="button"
-                            class="booking-delete-cancel"
-                            [disabled]="deletingBookingId() === booking.id"
-                            (click)="cancelBookingDeletion()"
-                          >
-                            Keep booking
-                          </button>
-                          <button
-                            type="button"
-                            class="booking-delete-confirm"
-                            [disabled]="deletingBookingId() === booking.id"
-                            (click)="deleteBooking(booking.id)"
-                          >
-                            {{ deletingBookingId() === booking.id ? 'Deleting…' : 'Yes, delete' }}
-                          </button>
-                        </div>
-                      </div>
-                    }
-
-                    <div class="booking-route">
-                      <div>
-                        <span>From</span>
-                        <strong>{{ booking.origin }}</strong>
-                      </div>
-                      <span class="booking-route-arrow" aria-hidden="true">→</span>
-                      <div>
-                        <span>To</span>
-                        <strong>{{ booking.destination }}</strong>
-                      </div>
-                    </div>
-
-                    <div class="booking-card-details">
-                      <span>{{ booking.trainName }} · Train {{ booking.trainNumber }}</span>
-                      <time [attr.datetime]="booking.departureTime">
-                        {{ formatDeparture(booking.departureTime) }}
-                      </time>
-                    </div>
-
-                    <div class="booking-card-footer">
-                      <span>{{ booking.coachClass }} · Coach {{ booking.coachNumber }}</span>
-                      <span>Seat {{ booking.seatNumber }}</span>
-                      <strong>{{ booking.price | currency:'GEL':'symbol-narrow':'1.2-2' }}</strong>
-                    </div>
-                  </article>
+          @if (activeSection() === 'profile') {
+            <section class="profile-information" aria-labelledby="personal-info-heading">
+              <div class="information-heading">
+                <div>
+                  <p class="section-kicker">Account details</p>
+                  <h2 id="personal-info-heading">Personal information</h2>
+                </div>
+                <span class="information-count">6 details</span>
+                @if (!isEditing()) {
+                  <button type="button" class="profile-action profile-edit-button" (click)="editProfile()">
+                    Edit profile
+                  </button>
                 }
               </div>
 
-              @if (bookingsErrorMessage()) {
-                <p class="bookings-inline-error" role="alert">{{ bookingsErrorMessage() }}</p>
-                <button type="button" class="profile-action" (click)="retryBookings()">Try again</button>
-              } @else if (bookingsHasMore()) {
-                <button
-                  type="button"
-                  class="profile-action profile-load-more"
-                  [disabled]="isBookingsLoading()"
-                  (click)="loadMoreBookings()"
-                >
-                  {{ isBookingsLoading() ? 'Loading…' : 'Load more bookings' }}
-                </button>
-              }
-            } @else {
-              <div class="profile-bookings-state">
-                <h3>No bookings yet</h3>
-                <p>Your booked journeys will appear here.</p>
-                <a routerLink="/trains" class="profile-action">Browse trains</a>
-              </div>
-            }
-          </section>
-        } @else {
-          <section class="profile-information" aria-labelledby="settings-heading">
-            <div class="information-heading">
-              <div>
-                <p class="section-kicker">Account preferences</p>
-                <h2 id="settings-heading">My Settings</h2>
-              </div>
-            </div>
+              @if (isEditing()) {
+                <form class="information-grid" (ngSubmit)="updateProfile()">
+                  <label class="information-item">
+                    <span>First name</span>
+                    <input
+                      type="text"
+                      [ngModel]="firstName()"
+                      (ngModelChange)="firstName.set($event)"
+                      name="firstName"
+                      required
+                    />
+                  </label>
 
-            <section class="profile-security" aria-labelledby="security-heading">
-              <div class="security-heading">
-                <div>
-                  <p class="section-kicker">Security</p>
-                  <h3 id="security-heading">Change password</h3>
-                </div>
-                <span class="security-badge">Account protection</span>
-              </div>
+                  <label class="information-item">
+                    <span>Last name</span>
+                    <input
+                      type="text"
+                      [ngModel]="lastName()"
+                      (ngModelChange)="lastName.set($event)"
+                      name="lastName"
+                      required
+                    />
+                  </label>
 
-              <p class="password-description">
-                Choose a new password with at least 8 characters.
-              </p>
+                  <label class="information-item information-item--wide">
+                    <span>Email address</span>
+                    <input
+                      type="email"
+                      [ngModel]="email()"
+                      (ngModelChange)="email.set($event)"
+                      name="email"
+                      required
+                    />
+                  </label>
 
-              <form class="information-grid password-form" [formGroup]="passwordForm" (ngSubmit)="changePassword()">
-                <label class="information-item password-field">
-                  <span>Current password</span>
-                  <input
-                    type="password"
-                    formControlName="currentPassword"
-                    autocomplete="current-password"
-                    required
-                    [attr.aria-invalid]="passwordForm.controls.currentPassword.invalid && passwordForm.controls.currentPassword.touched"
-                    aria-describedby="current-password-error"
-                  />
-                  <span class="field-error" id="current-password-error" aria-live="polite">
-                    @if (passwordForm.controls.currentPassword.touched && passwordForm.controls.currentPassword.hasError('required')) {
-                      Enter your current password.
-                    }
-                  </span>
-                </label>
+                  <label class="information-item">
+                    <span>Phone number</span>
+                    <input
+                      type="tel"
+                      [ngModel]="phoneNumber()"
+                      (ngModelChange)="phoneNumber.set($event)"
+                      name="phoneNumber"
+                    />
+                  </label>
 
-                <label class="information-item password-field">
-                  <span>New password</span>
-                  <input
-                    type="password"
-                    formControlName="newPassword"
-                    autocomplete="new-password"
-                    required
-                    minlength="8"
-                    [attr.aria-invalid]="passwordForm.controls.newPassword.invalid && passwordForm.controls.newPassword.touched"
-                    aria-describedby="new-password-hint new-password-error"
-                  />
-                  <span class="field-hint" id="new-password-hint">At least 8 characters.</span>
-                  <span class="field-error" id="new-password-error" aria-live="polite">
-                    @if (passwordForm.controls.newPassword.touched && passwordForm.controls.newPassword.hasError('required')) {
-                      Enter a new password.
-                    } @else if (passwordForm.controls.newPassword.touched && passwordForm.controls.newPassword.hasError('minlength')) {
-                      Your new password must be at least 8 characters.
-                    }
-                  </span>
-                </label>
+                  <label class="information-item">
+                    <span>Date of birth</span>
+                    <input
+                      type="date"
+                      [ngModel]="dateOfBirth()"
+                      (ngModelChange)="dateOfBirth.set($event)"
+                      name="dateOfBirth"
+                    />
+                  </label>
 
-                <label class="information-item password-field">
-                  <span>Confirm new password</span>
-                  <input
-                    type="password"
-                    formControlName="confirmPassword"
-                    autocomplete="new-password"
-                    required
-                    [attr.aria-invalid]="(passwordForm.controls.confirmPassword.invalid || passwordForm.hasError('passwordMismatch')) && passwordForm.controls.confirmPassword.touched"
-                    aria-describedby="confirm-password-error"
-                  />
-                  <span class="field-error" id="confirm-password-error" aria-live="polite">
-                    @if (passwordForm.controls.confirmPassword.touched && passwordForm.controls.confirmPassword.hasError('required')) {
-                      Confirm your new password.
-                    } @else if (passwordForm.controls.confirmPassword.touched && passwordForm.hasError('passwordMismatch')) {
-                      The passwords do not match.
-                    }
-                  </span>
-                </label>
+                  <label class="information-item information-item--wide">
+                    <span>Address</span>
+                    <input
+                      type="text"
+                      [ngModel]="address()"
+                      (ngModelChange)="address.set($event)"
+                      name="address"
+                    />
+                  </label>
 
-                <div class="information-item information-item--wide profile-form-actions">
-                  <button type="submit" class="profile-action profile-save-button" [disabled]="isChangingPassword()">
-                    {{ isChangingPassword() ? 'Changing password...' : 'Update password' }}
-                  </button>
-                </div>
-              </form>
+                  <label class="information-item information-item--wide">
+                    <span>Profile picture URL</span>
+                    <input
+                      type="url"
+                      [ngModel]="pictureUrl()"
+                      (ngModelChange)="pictureUrl.set($event)"
+                      name="pictureUrl"
+                    />
+                  </label>
 
-              @if (passwordChangeMessage()) {
-                <p
-                  class="password-change-message"
-                  [class.password-change-message--success]="passwordChangeSucceeded()"
-                  [class.password-change-message--error]="!passwordChangeSucceeded()"
-                  role="status"
-                >
-                  {{ passwordChangeMessage() }}
-                </p>
-              }
-            </section>
-
-            <section class="profile-danger-zone" aria-labelledby="delete-profile-heading">
-              <div class="danger-zone-copy">
-                <p class="section-kicker">Danger zone</p>
-                <h3 id="delete-profile-heading">Delete profile</h3>
-                <p>
-                  Permanently delete your account and sign out. This action cannot be undone.
-                </p>
-              </div>
-
-              @if (isConfirmingProfileDeletion()) {
-                <div class="delete-profile-confirmation">
-                  <p>Are you sure you want to permanently delete your profile?</p>
-                  @if (deleteProfileErrorMessage()) {
-                    <p class="delete-profile-error" role="alert">{{ deleteProfileErrorMessage() }}</p>
+                  @if (profileUpdateErrorMessage()) {
+                    <p class="bookings-inline-error information-item information-item--wide" role="alert">
+                      {{ profileUpdateErrorMessage() }}
+                    </p>
                   }
-                  <div class="delete-profile-actions">
+
+                  <div class="information-item information-item--wide profile-form-actions">
+                    <button type="submit" class="profile-action profile-save-button" [disabled]="isUpdatingProfile()">
+                      {{ isUpdatingProfile() ? 'Saving…' : 'Save changes' }}
+                    </button>
+
                     <button
                       type="button"
                       class="profile-action profile-cancel-button"
-                      [disabled]="isDeletingProfile()"
-                      (click)="cancelProfileDeletion()"
+                      [disabled]="isUpdatingProfile()"
+                      (click)="isEditing.set(false)"
                     >
                       Cancel
                     </button>
-                    <button
-                      type="button"
-                      class="profile-action profile-delete-button"
-                      [disabled]="isDeletingProfile()"
-                      (click)="deleteProfile()"
-                    >
-                      {{ isDeletingProfile() ? 'Deleting profile…' : 'Yes, delete profile' }}
-                    </button>
                   </div>
-                </div>
+                </form>
               } @else {
-                <button
-                  type="button"
-                  class="profile-action profile-delete-button"
-                  (click)="requestProfileDeletion()"
-                >
-                  Delete profile
-                </button>
+                <div class="information-grid">
+                  <article class="information-item">
+                    <span>First name</span>
+                    <p>{{ user.firstName }}</p>
+                  </article>
+
+                  <article class="information-item">
+                    <span>Last name</span>
+                    <p>{{ user.lastName }}</p>
+                  </article>
+
+                  <article class="information-item information-item--wide">
+                    <span>Email address</span>
+                    <p>{{ user.email }}</p>
+                  </article>
+
+                  <article class="information-item">
+                    <span>Phone number</span>
+                    <p [class.missing]="!user.details.phoneNumber">
+                      {{ user.details.phoneNumber || 'Not provided' }}
+                    </p>
+                  </article>
+
+                  <article class="information-item">
+                    <span>Date of birth</span>
+                    <p [class.missing]="!user.details.dob">
+                      {{ user.details.dob || 'Not provided' }}
+                    </p>
+                  </article>
+
+                  <article class="information-item information-item--wide">
+                    <span>Address</span>
+                    <p [class.missing]="!user.details.address">
+                      {{ user.details.address || 'Not provided' }}
+                    </p>
+                  </article>
+                </div>
               }
             </section>
-          </section>
-        }
-      </div>
-    </section>
-  } @else {
-    <section class="profile-empty">
-      <div class="profile-empty-icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24">
-          <circle cx="12" cy="8" r="4" />
-          <path d="M4 21c.8-4.2 3.4-6 8-6s7.2 1.8 8 6" />
-        </svg>
-      </div>
-      <p class="eyebrow"><span></span> Account required</p>
-      <h1>Profile unavailable</h1>
-      <p>Please sign in to view your profile and booking information.</p>
-      <a routerLink="/auth/login" class="profile-action profile-action--empty">Sign in</a>
-    </section>
-  }
-</main>
+          } @else if (activeSection() === 'bookings') {
+            <section class="profile-information" aria-labelledby="bookings-heading">
+              <div class="information-heading">
+                <div>
+                  <p class="section-kicker">Your journeys</p>
+                  <h2 id="bookings-heading">My Bookings</h2>
+                </div>
+                <span class="information-count">{{ bookingsTotalCount() }} bookings</span>
+              </div>
+
+              @if (isBookingsLoading() && bookings().length === 0) {
+                <div class="profile-bookings-state" role="status" aria-live="polite">
+                  <span class="bookings-spinner" aria-hidden="true"></span>
+                  <p>Loading your bookings…</p>
+                </div>
+              } @else if (bookingsErrorMessage() && bookings().length === 0) {
+                <div class="profile-bookings-state profile-bookings-state--error" role="alert">
+                  <h3>We couldn’t load your bookings</h3>
+                  <p>{{ bookingsErrorMessage() }}</p>
+                  <button type="button" class="profile-action" (click)="retryBookings()">Try again</button>
+                </div>
+              } @else if (bookings().length) {
+                <div class="booking-list">
+                  @for (booking of bookings(); track booking.id) {
+                    <article class="booking-card">
+                      <div class="booking-card-heading">
+                        <div class="booking-card-meta">
+                          <span class="booking-card-reference">Booking #{{ booking.id }}</span>
+                          <time [attr.datetime]="booking.travelDate">
+                            {{ formatTravelDate(booking.travelDate) }}
+                          </time>
+                        </div>
+                        @if (confirmingBookingDeletionId() !== booking.id) {
+                          <button
+                            type="button"
+                            class="booking-delete-button"
+                            [disabled]="deletingBookingId() !== null"
+                            (click)="requestBookingDeletion(booking.id)"
+                            aria-label="Delete booking {{ booking.id }}"
+                          >
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                              <path d="M9 3h6l1 2h4v2H4V5h4l1-2Zm-2 6h10l-1 10H8L7 9Zm3 2v6m4-6v6" />
+                            </svg>
+                            <span>Delete</span>
+                          </button>
+                        }
+                      </div>
+
+                      @if (confirmingBookingDeletionId() === booking.id) {
+                        <div class="booking-delete-confirmation" role="alert" aria-live="polite">
+                          <div class="booking-delete-copy">
+                            <strong>Cancel this booking?</strong>
+                            <span>This action cannot be undone.</span>
+                            @if (deleteBookingErrorMessage()) {
+                              <p role="alert">{{ deleteBookingErrorMessage() }}</p>
+                            }
+                          </div>
+                          <div class="booking-delete-actions">
+                            <button
+                              type="button"
+                              class="booking-delete-cancel"
+                              [disabled]="deletingBookingId() === booking.id"
+                              (click)="cancelBookingDeletion()"
+                            >
+                              Keep booking
+                            </button>
+                            <button
+                              type="button"
+                              class="booking-delete-confirm"
+                              [disabled]="deletingBookingId() === booking.id"
+                              (click)="deleteBooking(booking.id)"
+                            >
+                              {{ deletingBookingId() === booking.id ? 'Deleting…' : 'Yes, delete' }}
+                            </button>
+                          </div>
+                        </div>
+                      }
+
+                      <div class="booking-route">
+                        <div>
+                          <span>From</span>
+                          <strong>{{ booking.origin }}</strong>
+                        </div>
+                        <span class="booking-route-arrow" aria-hidden="true">→</span>
+                        <div>
+                          <span>To</span>
+                          <strong>{{ booking.destination }}</strong>
+                        </div>
+                      </div>
+
+                      <div class="booking-card-details">
+                        <span>{{ booking.trainName }} · Train {{ booking.trainNumber }}</span>
+                        <time [attr.datetime]="booking.departureTime">
+                          {{ formatDeparture(booking.departureTime) }}
+                        </time>
+                      </div>
+
+                      <div class="booking-card-footer">
+                        <span>{{ booking.coachClass }} · Coach {{ booking.coachNumber }}</span>
+                        <span>Seat {{ booking.seatNumber }}</span>
+                        <strong>{{ booking.price | currency:'GEL':'symbol-narrow':'1.2-2' }}</strong>
+                      </div>
+                    </article>
+                  }
+                </div>
+
+                @if (bookingsErrorMessage()) {
+                  <p class="bookings-inline-error" role="alert">{{ bookingsErrorMessage() }}</p>
+                  <button type="button" class="profile-action" (click)="retryBookings()">Try again</button>
+                } @else if (bookingsHasMore()) {
+                  <button
+                    type="button"
+                    class="profile-action profile-load-more"
+                    [disabled]="isBookingsLoading()"
+                    (click)="loadMoreBookings()"
+                  >
+                    {{ isBookingsLoading() ? 'Loading…' : 'Load more bookings' }}
+                  </button>
+                }
+              } @else {
+                <div class="profile-bookings-state">
+                  <h3>No bookings yet</h3>
+                  <p>Your booked journeys will appear here.</p>
+                  <a routerLink="/trains" class="profile-action">Browse trains</a>
+                </div>
+              }
+            </section>
+          } @else {
+            <section class="profile-information" aria-labelledby="settings-heading">
+              <div class="information-heading">
+                <div>
+                  <p class="section-kicker">Account preferences</p>
+                  <h2 id="settings-heading">My Settings</h2>
+                </div>
+              </div>
+
+              <section class="profile-security" aria-labelledby="security-heading">
+                <div class="security-heading">
+                  <div>
+                    <p class="section-kicker">Security</p>
+                    <h3 id="security-heading">Change password</h3>
+                  </div>
+                  <span class="security-badge">Account protection</span>
+                </div>
+
+                <p class="password-description">
+                  Choose a new password with at least 8 characters.
+                </p>
+
+                <form class="information-grid password-form" [formGroup]="passwordForm" (ngSubmit)="changePassword()">
+                  <label class="information-item password-field">
+                    <span>Current password</span>
+                    <input
+                      type="password"
+                      formControlName="currentPassword"
+                      autocomplete="current-password"
+                      required
+                      [attr.aria-invalid]="passwordForm.controls.currentPassword.invalid && passwordForm.controls.currentPassword.touched"
+                      aria-describedby="current-password-error"
+                    />
+                    <span class="field-error" id="current-password-error" aria-live="polite">
+                      @if (passwordForm.controls.currentPassword.touched && passwordForm.controls.currentPassword.hasError('required')) {
+                        Enter your current password.
+                      }
+                    </span>
+                  </label>
+
+                  <label class="information-item password-field">
+                    <span>New password</span>
+                    <input
+                      type="password"
+                      formControlName="newPassword"
+                      autocomplete="new-password"
+                      required
+                      minlength="8"
+                      [attr.aria-invalid]="passwordForm.controls.newPassword.invalid && passwordForm.controls.newPassword.touched"
+                      aria-describedby="new-password-hint new-password-error"
+                    />
+                    <span class="field-hint" id="new-password-hint">At least 8 characters.</span>
+                    <span class="field-error" id="new-password-error" aria-live="polite">
+                      @if (passwordForm.controls.newPassword.touched && passwordForm.controls.newPassword.hasError('required')) {
+                        Enter a new password.
+                      } @else if (passwordForm.controls.newPassword.touched && passwordForm.controls.newPassword.hasError('minlength')) {
+                        Your new password must be at least 8 characters.
+                      }
+                    </span>
+                  </label>
+
+                  <label class="information-item password-field">
+                    <span>Confirm new password</span>
+                    <input
+                      type="password"
+                      formControlName="confirmPassword"
+                      autocomplete="new-password"
+                      required
+                      [attr.aria-invalid]="(passwordForm.controls.confirmPassword.invalid || passwordForm.hasError('passwordMismatch')) && passwordForm.controls.confirmPassword.touched"
+                      aria-describedby="confirm-password-error"
+                    />
+                    <span class="field-error" id="confirm-password-error" aria-live="polite">
+                      @if (passwordForm.controls.confirmPassword.touched && passwordForm.controls.confirmPassword.hasError('required')) {
+                        Confirm your new password.
+                      } @else if (passwordForm.controls.confirmPassword.touched && passwordForm.hasError('passwordMismatch')) {
+                        The passwords do not match.
+                      }
+                    </span>
+                  </label>
+
+                  <div class="information-item information-item--wide profile-form-actions">
+                    <button type="submit" class="profile-action profile-save-button" [disabled]="isChangingPassword()">
+                      {{ isChangingPassword() ? 'Changing password...' : 'Update password' }}
+                    </button>
+                  </div>
+                </form>
+
+                @if (passwordChangeMessage()) {
+                  <p
+                    class="password-change-message"
+                    [class.password-change-message--success]="passwordChangeSucceeded()"
+                    [class.password-change-message--error]="!passwordChangeSucceeded()"
+                    role="status"
+                  >
+                    {{ passwordChangeMessage() }}
+                  </p>
+                }
+              </section>
+
+              <section class="profile-danger-zone" aria-labelledby="delete-profile-heading">
+                <div class="danger-zone-copy">
+                  <p class="section-kicker">Danger zone</p>
+                  <h3 id="delete-profile-heading">Delete profile</h3>
+                  <p>
+                    Permanently delete your account and sign out. This action cannot be undone.
+                  </p>
+                </div>
+
+                @if (isConfirmingProfileDeletion()) {
+                  <div class="delete-profile-confirmation">
+                    <p>Are you sure you want to permanently delete your profile?</p>
+                    @if (deleteProfileErrorMessage()) {
+                      <p class="delete-profile-error" role="alert">{{ deleteProfileErrorMessage() }}</p>
+                    }
+                    <div class="delete-profile-actions">
+                      <button
+                        type="button"
+                        class="profile-action profile-cancel-button"
+                        [disabled]="isDeletingProfile()"
+                        (click)="cancelProfileDeletion()"
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        type="button"
+                        class="profile-action profile-delete-button"
+                        [disabled]="isDeletingProfile()"
+                        (click)="deleteProfile()"
+                      >
+                        {{ isDeletingProfile() ? 'Deleting profile…' : 'Yes, delete profile' }}
+                      </button>
+                    </div>
+                  </div>
+                } @else {
+                  <button
+                    type="button"
+                    class="profile-action profile-delete-button"
+                    (click)="requestProfileDeletion()"
+                  >
+                    Delete profile
+                  </button>
+                }
+              </section>
+            </section>
+          }
+        </div>
+      </section>
+    } @else {
+      <section class="profile-empty">
+        <div class="profile-empty-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <circle cx="12" cy="8" r="4" />
+            <path d="M4 21c.8-4.2 3.4-6 8-6s7.2 1.8 8 6" />
+          </svg>
+        </div>
+        <p class="eyebrow"><span></span> Account required</p>
+        <h1>Profile unavailable</h1>
+        <p>Please sign in to view your profile and booking information.</p>
+        <a routerLink="/auth/login" class="profile-action profile-action--empty">Sign in</a>
+      </section>
+    }
+  </main>
+</div>

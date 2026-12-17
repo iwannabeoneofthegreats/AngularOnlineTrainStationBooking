@@ -258,8 +258,20 @@
           </small>
         </label>
 
-        <button class="create-account-button" type="submit" [disabled]="isVerificationLoading()">
+        <button
+          class="create-account-button"
+          type="submit"
+          [disabled]="isVerificationLoading() || isResendingVerification()"
+        >
           {{ isVerificationLoading() ? 'Verifying…' : 'Verify' }}
+        </button>
+        <button
+          class="create-account-button"
+          type="button"
+          [disabled]="isVerificationLoading() || isResendingVerification()"
+          (click)="resendVerificationEmail()"
+        >
+          {{ isResendingVerification() ? 'Resending…' : 'Resend code' }}
         </button>
       </form>
 

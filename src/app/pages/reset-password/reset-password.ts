@@ -2,6 +2,7 @@ import { Component, inject, signal, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { MainService } from '../../services/main-service';
 import { ResetPasswordRequest } from '../../models/auth.model';
+import { getApiErrorMessage } from '../../services/api-error-message';
 
 @Component({
   selector: 'app-reset-password',
@@ -55,11 +56,17 @@ export class ResetPassword implements OnInit {
       error: (err) => {
         console.error('Password failed to reset:', err);
         this.resetPasswordError.set(
-          err.status === 0
-            ? 'Unable to connect to the server. Check your internet connection and try again.'
-            : err.status === 400 || err.status === 401
-              ? 'This reset link is invalid or has expired. Request a new link and try again.'
-              : 'Unable to reset your password. Please try again.',
+          getApiErrorMessage(
+            err,
+            'We could not reset your password. Check the new password and try again.',
+            {
+              0: 'Could not reach the server. Check your internet connection and try again.',
+              400: 'This reset link is invalid or has expired. Request a new link and try again.',
+              401: 'This reset link is invalid or has expired. Request a new link and try again.',
+              410: 'This reset link has expired. Request a new link and try again.',
+              422: 'Your new password does not meet the security requirements. Review the password guidance and try again.',
+            },
+          ),
         );
         this.isResettingPassword.set(false);
       }

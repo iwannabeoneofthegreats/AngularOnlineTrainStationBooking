@@ -1,47 +1,69 @@
-<header class="navbar" [class.navbar--scrolled]="isPastHero()">
-  <a routerLink="/" class="logo">
+<header
+  class="navbar"
+  [class.navbar--scrolled]="isPastHero() || isProfilePage()"
+  (keydown.escape)="closeMenu()"
+>
+  <a routerLink="/" class="logo" (click)="closeMenu()">
     trainly<span>.</span>
   </a>
 
-  <nav class="navigation">
-    <a
-      routerLink="/"
-      routerLinkActive="active"
-      [routerLinkActiveOptions]="{ exact: true }"
-    >
-      Home
-    </a>
+  <button
+    type="button"
+    class="menu-toggle"
+    [attr.aria-label]="isMenuOpen() ? 'Close navigation menu' : 'Open navigation menu'"
+    [attr.aria-expanded]="isMenuOpen()"
+    aria-controls="navbar-menu"
+    (click)="toggleMenu()"
+  >
+    <span class="menu-toggle-lines" aria-hidden="true">
+      <span></span>
+      <span></span>
+      <span></span>
+    </span>
+  </button>
 
-    <a routerLink="/trains" routerLinkActive="active">
-      Trains
-    </a>
-  </nav>
-
-  <div class="account-actions">
-    @if (profile(); as user) {
-      <a routerLink="/profile" class="profile-link">
-        @if (user.details.pictureUrl) {
-          <img
-            [src]="user.details.pictureUrl"
-            alt="Profile picture"
-            class="profile-avatar"
-          />
-        } @else {
-          <div class="profile-avatar profile-avatar--default">
-            {{ user.firstName.charAt(0).toUpperCase() }}
-          </div>
-        }
-
-        <span>{{ user.firstName }}</span>
-      </a>
-    } @else {
-      <a routerLink="/auth/login" class="sign-in">
-        Sign in
+  <div id="navbar-menu" class="menu-panel" [class.menu-panel--open]="isMenuOpen()">
+    <nav class="navigation" aria-label="Main navigation">
+      <a
+        routerLink="/"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        (click)="closeMenu()"
+      >
+        Home
       </a>
 
-      <a routerLink="/auth/register" class="register">
-        Register
+      <a routerLink="/trains" routerLinkActive="active" (click)="closeMenu()">
+        Trains
       </a>
-    }
+    </nav>
+
+    <div class="account-actions">
+      @if (profile(); as user) {
+        <a routerLink="/profile" class="profile-link" (click)="closeMenu()">
+          @if (user.details.pictureUrl) {
+            <img
+              [src]="user.details.pictureUrl"
+              alt="Profile picture"
+              class="profile-avatar"
+            />
+          } @else {
+            <div class="profile-avatar profile-avatar--default">
+              {{ user.firstName.charAt(0).toUpperCase() }}
+            </div>
+          }
+
+          <span>{{ user.firstName }}</span>
+        </a>
+      } @else {
+        <a routerLink="/auth/login" class="sign-in" (click)="closeMenu()">
+          Sign in
+        </a>
+
+        <a routerLink="/auth/register" class="register" (click)="closeMenu()">
+          Register
+        </a>
+      }
+    </div>
   </div>
 </header>

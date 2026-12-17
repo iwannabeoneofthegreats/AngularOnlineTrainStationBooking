@@ -1,3 +1,13 @@
+@if (successMessage()) {
+  <div
+    class="success-toast"
+    [class.success-toast--leaving]="isToastLeaving()"
+  >
+    <span class="success-icon">✓</span>
+    <span>{{ successMessage() }}</span>
+  </div>
+}
+
 <main class="home">
   <app-navbar />
   <section class="hero" aria-label="Trainly travel search">

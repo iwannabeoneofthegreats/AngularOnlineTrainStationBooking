@@ -6,6 +6,7 @@ import { TrainDetails as TrainDetailsModel } from '../../models/trains.model';
 import { MainService } from '../../services/main-service';
 import { Navbar } from '../navbar/navbar';
 import { UsersService } from '../../services/users-service';
+import { getApiErrorMessage } from '../../services/api-error-message';
 
 @Component({
   selector: 'app-train-details',
@@ -64,11 +65,14 @@ export class TrainDetails implements OnInit {
         error: (err) => {
           this.hasError.set(true);
           this.errorMessage.set(
-            err.status === 0
-              ? 'Unable to connect to the server. Check your internet connection.'
-              : err.status === 404
-                ? 'This train could not be found.'
-                : `Failed to load train details. Error: ${err.status}`
+            getApiErrorMessage(
+              err,
+              'We could not load this train’s details. Try again in a moment.',
+              {
+                0: 'Could not reach the server. Check your internet connection and try again.',
+                404: 'We could not find this train. Return to the train list and choose another.',
+              },
+            ),
           );
         }
       });

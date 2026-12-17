@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable, signal } from '@angular/core';
 import { environment } from '../../environments/environment.auth';
 import { Observable } from 'rxjs';
-import { DeleteProfileResponse, LoginRequest, LoginResponse, RegisterRequest, RegisterResponse, VerificationRequest, VerificationResponse } from '../models/auth.model';
+import { DeleteProfileResponse, LoginRequest, LoginResponse, RegisterRequest, RegisterResponse, ResendEmailResponse, VerificationRequest, VerificationResponse } from '../models/auth.model';
 
 @Injectable({
   providedIn: 'root',
@@ -22,6 +22,12 @@ export class AuthService {
     return this.http.put<VerificationResponse>(`${this.base_url}/verify-email`,
       body
     )
+  }
+
+  resendVerifyEmail(email: string): Observable<ResendEmailResponse> {
+    return this.http.post<ResendEmailResponse>(`${this.base_url}/resend-email-verification/${encodeURIComponent(email)}`,
+  {}
+  )
   }
 
   signIn(body: LoginRequest): Observable<LoginResponse> {

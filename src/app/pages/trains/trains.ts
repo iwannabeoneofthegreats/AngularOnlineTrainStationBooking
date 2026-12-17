@@ -5,6 +5,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Train } from '../../models/trains.model';
 import { finalize } from 'rxjs';
 import { Navbar } from '../navbar/navbar';
+import { getApiErrorMessage } from '../../services/api-error-message';
 
 @Component({
   selector: 'app-trains',
@@ -41,9 +42,13 @@ export class Trains {
           error: (err) => {
             this.hasError.set(true);
             this.errorMessage.set(
-              err.status === 0
-                ? 'Unable to connect to the server. Check your internet connection.'
-                : `Failed to load trains. Error: ${err.status}`
+              getApiErrorMessage(
+                err,
+                'We could not load the train list. Try again in a moment.',
+                {
+                  0: 'Could not reach the server. Check your internet connection and try again.',
+                },
+              ),
             );
           }
         });
@@ -68,9 +73,14 @@ export class Trains {
         error: (err) => {
           this.hasError.set(true);
           this.errorMessage.set(
-            err.status === 0
-              ? 'Unable to connect to the server. Check your internet connection.'
-              : `Failed to filter trains. Error: ${err.status}`
+            getApiErrorMessage(
+              err,
+              'We could not find trains for those stations. Check the station names and try again.',
+              {
+                0: 'Could not reach the server. Check your internet connection and try again.',
+                400: 'Those station names are not valid. Check them and try again.',
+              },
+            ),
           );
         }
       });

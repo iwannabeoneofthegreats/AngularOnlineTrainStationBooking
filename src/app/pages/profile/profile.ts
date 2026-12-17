@@ -7,6 +7,8 @@ import { ChangePasswordRequest, UserRequest } from '../../models/auth.model';
 import { Booking as BookingModel } from '../../models/trains.model';
 import { MainService } from '../../services/main-service';
 import { TokenService } from '../../services/token-service';
+import { Navbar } from '../navbar/navbar';
+import { getApiErrorMessage } from '../../services/api-error-message';
 import {
   AbstractControl,
   FormControl,
@@ -16,6 +18,7 @@ import {
   ValidationErrors,
   Validators,
 } from '@angular/forms';
+
 
 function passwordsMatch(control: AbstractControl): ValidationErrors | null {
   const { newPassword, confirmPassword } = control.value as {
@@ -28,7 +31,7 @@ function passwordsMatch(control: AbstractControl): ValidationErrors | null {
 
 @Component({
   selector: 'app-profile',
-  imports: [RouterLink, FormsModule, ReactiveFormsModule, CurrencyPipe],
+  imports: [RouterLink, FormsModule, ReactiveFormsModule, CurrencyPipe, Navbar],
   templateUrl: './profile.html',
   styleUrl: './profile.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -41,8 +44,11 @@ export class Profile implements OnInit {
   private router = inject(Router);
 
   profile = this.usersService.profile;
+  profileErrorMessage = signal('');
   activeSection = signal<'profile' | 'bookings' | 'settings'>('profile');
   isEditing = signal(false)
+  isUpdatingProfile = signal(false);
+  profileUpdateErrorMessage = signal('');
   isLoading = signal(true);
   bookings = signal<BookingModel[]>([]);
   isBookingsLoading = signal(false);
@@ -86,6 +92,16 @@ export class Profile implements OnInit {
   isDeletingProfile = signal(false);
   deleteProfileErrorMessage = signal('');
 
+  signOut(): void {
+    this.tokenService.removeTokens();
+    this.usersService.profile.set(null);
+
+    void this.router.navigate(['/'], {
+      replaceUrl: true,
+      state: { successMessage: 'You have successfully signed out.' }
+    });
+  }
+
   selectSection(section: 'profile' | 'bookings' | 'settings'): void {
     this.activeSection.set(section);
     if (section === 'bookings' && !this.bookingsLoaded() && !this.isBookingsLoading()) {
@@ -112,11 +128,15 @@ export class Profile implements OnInit {
       error: (err) => {
         console.error('Failed to load bookings:', err);
         this.bookingsErrorMessage.set(
-          err.status === 0
-            ? 'Unable to connect to the server. Check your internet connection.'
-            : err.status === 401
-              ? 'Please sign in again to view your bookings.'
-              : 'Unable to load your bookings. Please try again.',
+          getApiErrorMessage(
+            err,
+            'We could not load your bookings. Try again in a moment.',
+            {
+              0: 'Could not reach the server. Check your internet connection and try again.',
+              401: 'Your session has expired. Sign in again to view your bookings.',
+              403: 'Your account does not have permission to view these bookings.',
+            },
+          ),
         );
         this.isBookingsLoading.set(false);
       },
@@ -162,11 +182,15 @@ export class Profile implements OnInit {
       error: (err) => {
         console.error('Failed to delete booking:', err);
         this.deleteBookingErrorMessage.set(
-          err.status === 0
-            ? 'Unable to connect to the server. Check your connection and try again.'
-            : err.status === 401
-              ? 'Please sign in again and retry.'
-              : 'Unable to delete this booking. Please try again.',
+          getApiErrorMessage(
+            err,
+            'We could not delete this booking. Try again in a moment.',
+            {
+              0: 'Could not reach the server. Check your connection and try again.',
+              401: 'Your session has expired. Sign in again before deleting this booking.',
+              404: 'This booking was not found. It may already have been deleted.',
+            },
+          ),
         );
         this.deletingBookingId.set(null);
       },
@@ -204,6 +228,7 @@ export class Profile implements OnInit {
 
   if (!user) return;
 
+  this.profileUpdateErrorMessage.set('');
   this.firstName.set(user.firstName);
   this.lastName.set(user.lastName);
   this.email.set(user.email);
@@ -216,6 +241,7 @@ export class Profile implements OnInit {
 }
 
   updateProfile() {
+  if (this.isUpdatingProfile()) return;
 
   const body: UserRequest = {
     firstName: this.firstName(),
@@ -227,15 +253,31 @@ export class Profile implements OnInit {
     dateOfBirth: this.dateOfBirth()
   };
 
+  this.profileUpdateErrorMessage.set('');
+  this.isUpdatingProfile.set(true);
   this.usersService.changeUserInformation(body).subscribe({
     next: (res) => {
       console.log('Profile updates successfully', res.data);
-      this.usersService.refreshProfile();
       this.isEditing.set(false)
+      this.isUpdatingProfile.set(false);
+      this.loadProfile();
     },
     error: (err) => {
-      console.log(err);
-      
+      console.error('Failed to update profile:', err);
+      this.profileUpdateErrorMessage.set(
+        getApiErrorMessage(
+          err,
+          'We could not save your profile. Check your details and try again.',
+          {
+            0: 'Could not reach the server. Check your internet connection and try again.',
+            400: 'Some profile details are missing or invalid. Review the form and try again.',
+            401: 'Your session has expired. Sign in again before updating your profile.',
+            409: 'That email address is already associated with another account. Use a different address.',
+            422: 'One or more profile details are not valid. Review the form and try again.',
+          },
+        ),
+      );
+      this.isUpdatingProfile.set(false);
     }
   })
   }
@@ -264,7 +306,16 @@ export class Profile implements OnInit {
         console.error('Failed to change password:', err);
         this.passwordChangeSucceeded.set(false);
         this.passwordChangeMessage.set(
-          'Unable to change your password. Check your current password and try again.',
+          getApiErrorMessage(
+            err,
+            'We could not change your password. Check your details and try again.',
+            {
+              0: 'Could not reach the server. Check your internet connection and try again.',
+              400: 'Your new password does not meet the requirements. Use at least 8 characters and review any server guidance.',
+              401: 'Your current password is incorrect or your session has expired. Check it and try again.',
+              422: 'Your new password does not meet the security requirements. Review the password guidance and try again.',
+            },
+          ),
         );
         this.isChangingPassword.set(false);
       },
@@ -297,40 +348,49 @@ export class Profile implements OnInit {
       error: (err) => {
         console.error('Failed to delete profile:', err);
         this.deleteProfileErrorMessage.set(
-          err.status === 0
-            ? 'Unable to connect to the server. Check your internet connection and try again.'
-            : err.status === 401
-              ? 'Your session has expired. Sign in again and retry.'
-              : 'Unable to delete your profile. Please try again.',
+          getApiErrorMessage(
+            err,
+            'We could not delete your profile. Try again in a moment.',
+            {
+              0: 'Could not reach the server. Check your internet connection and try again.',
+              401: 'Your session has expired. Sign in again before deleting your profile.',
+              403: 'Your account does not have permission to delete this profile.',
+            },
+          ),
         );
         this.isDeletingProfile.set(false);
       },
     });
   }
 
-ngOnInit() {
-  console.log('Profile component initialized');
-
-  this.usersService.getUsersMe().subscribe({
+loadProfile(): void {
+  this.profileErrorMessage.set('');
+  this.isLoading.set(true);
+  this.usersService.refreshProfile().subscribe({
     next: (res) => {
-      console.log('FULL API RESPONSE:', res);
-      console.log('USER DATA:', res.data);
-
       this.usersService.profile.set(res.data);
-
-      console.log('PROFILE SIGNAL:', this.usersService.profile());
-
       this.isLoading.set(false);
     },
     error: (err) => {
-      console.error('PROFILE REQUEST FAILED:', err);
+      console.error('Failed to load profile:', err);
+      this.profileErrorMessage.set(
+        getApiErrorMessage(
+          err,
+          'We could not load your profile. Try again or sign in again.',
+          {
+            0: 'Could not reach the server. Check your internet connection and try again.',
+            401: 'Your session has expired. Sign in again to view your profile.',
+            403: 'Your account does not have permission to view this profile.',
+            404: 'We could not find a profile for this account. Sign in again or contact support.',
+          },
+        ),
+      );
       this.isLoading.set(false);
     }
   });
 }
 
-
-
-
-
+ngOnInit() {
+  this.loadProfile();
+}
 }

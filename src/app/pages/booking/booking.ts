@@ -8,9 +8,11 @@ import {
   Schedule,
   Seat,
   TrainDetails as TrainDetailsModel,
+  Booking as BookingModel
 } from '../../models/trains.model';
 import { MainService } from '../../services/main-service';
 import { Navbar } from '../navbar/navbar';
+import { getApiErrorMessage } from '../../services/api-error-message';
 
 @Component({
   selector: 'app-booking',
@@ -22,6 +24,7 @@ export class Booking implements OnInit {
   private readonly service = inject(MainService);
   private readonly route = inject(ActivatedRoute);
 
+  bookedSeatIds = signal<number[]>([]);
   trainDetails = signal<TrainDetailsModel | null>(null);
   selectedSchedule = signal<Schedule | null>(null);
   selectedCoach = signal<Coach | null>(null);
@@ -39,6 +42,9 @@ export class Booking implements OnInit {
   seatId = signal<number[]>([]);
   travelDate = signal('');
   seats = signal<Seat[]>([]);
+  myBookings = signal<BookingModel[]>([]);
+  isBookingsLoading = signal(false);
+  myBookingsErrorMessage = signal('');
   selectedCoachId = signal<number | null>(null);
   selectedSeats = computed(() =>
     this.seats().filter((seat) => this.seatId().includes(seat.id)),
@@ -57,6 +63,8 @@ export class Booking implements OnInit {
       this.isLoading.set(false);
       return;
     }
+
+    this.loadMyBookings()
 
     this.scheduleId.set(scheduleId);
     this.service
@@ -77,15 +85,64 @@ export class Booking implements OnInit {
         error: (err) => {
           this.hasError.set(true);
           this.errorMessage.set(
-            err.status === 0
-              ? 'Unable to connect to the server. Check your internet connection.'
-              : err.status === 404
-                ? 'This train or journey could not be found.'
-                : `Failed to load booking details. Error: ${err.status}`,
+            getApiErrorMessage(
+              err,
+              'We could not load this journey. Return to the train schedules and try again.',
+              {
+                0: 'Could not reach the server. Check your internet connection and try again.',
+                401: 'Your session has expired. Sign in again to continue booking.',
+                404: 'This train or journey could not be found. Return to the schedules and choose another.',
+              },
+            ),
           );
         },
       });
   }
+
+  loadMyBookings(): void {
+    this.myBookingsErrorMessage.set('');
+    this.isBookingsLoading.set(true);
+
+    this.service
+      .getBookings(100, 1)
+      .pipe(finalize(() => this.isBookingsLoading.set(false)))
+      .subscribe({
+        next: (res) => {
+          this.myBookings.set(res.data.items);
+          this.updateBookedSeats();
+        },
+        error: (err) => {
+          this.myBookingsErrorMessage.set(
+            getApiErrorMessage(
+              err,
+              'We could not check your existing bookings. The server will still verify seat availability when you confirm.',
+              {
+                0: 'Could not reach the server to check your existing bookings. Check your connection and try again.',
+                401: 'Sign in again to check your existing bookings.',
+              },
+            ),
+          );
+          console.error('Failed to load your bookings:', err);
+        },
+      });
+  }
+
+  updateBookedSeats(): void {
+  const bookedIds = this.myBookings()
+    .filter(
+      (booking) =>
+        booking.scheduleId === this.scheduleId() &&
+        booking.travelDate.slice(0, 10) === this.travelDate() &&
+        booking.coachNumber === this.selectedCoach()?.number,
+    )
+    .map((booking) => booking.seatId);
+
+  this.bookedSeatIds.set(bookedIds);
+
+  this.seatId.update((selected) =>
+    selected.filter((id) => !bookedIds.includes(id)),
+  );
+}
 
   formatDeparture(value: string): string {
     const departure = new Date(value);
@@ -105,6 +162,7 @@ export class Booking implements OnInit {
   getSeats(coach: Coach): void {
     this.selectedCoachId.set(coach.id);
     this.selectedCoach.set(coach);
+    this.bookedSeatIds.set([])
     this.seats.set([]);
     this.seatId.set([]);
     this.seatErrorMessage.set('');
@@ -117,19 +175,37 @@ export class Booking implements OnInit {
       .getSeats(coach.id)
       .pipe(finalize(() => this.isSeatsLoading.set(false)))
       .subscribe({
-        next: (res) => this.seats.set(res.data),
+        next: (res) => {
+          this.seats.set(res.data)
+          this.updateBookedSeats();
+        },
+
         error: (err) => {
           this.seatErrorMessage.set(
-            err.status === 0
-              ? 'Unable to connect to the server. Try loading seats again.'
-              : 'Unable to load seats for this coach. Please try again.',
+            getApiErrorMessage(
+              err,
+              'We could not load the seats for this coach. Try again or choose a different coach.',
+              {
+                0: 'Could not reach the server. Check your connection and try loading the seats again.',
+                404: 'This coach or its seat map is no longer available. Choose a different coach.',
+              },
+            ),
           );
           console.error('Failed to load seats:', err);
         },
       });
   }
 
+  isSeatBooked(id: number): boolean {
+    return this.bookedSeatIds().includes(id);
+  }
+
   toggleSeat(id: number): void {
+
+    if (this.isSeatBooked(id)) {
+      return;
+    }
+    
     if (!this.seats().some((seat) => seat.id === id)) {
       return;
     }
@@ -147,8 +223,12 @@ export class Booking implements OnInit {
 
   setTravelDate(event: Event): void {
     const input = event.target;
+
     if (input instanceof HTMLInputElement) {
       this.travelDate.set(input.value);
+      this.seatId.set([]);
+      this.updateBookedSeats();
+
       this.bookingErrorMessage.set('');
       this.bookingSucceeded.set(false);
       this.bookingReference.set(null);
@@ -183,17 +263,30 @@ export class Booking implements OnInit {
         next: (res) => {
           this.bookingReference.set(res.data);
           this.bookingSucceeded.set(true);
+
+          this.bookedSeatIds.update((booked) => [
+            ...new Set([...booked, ...this.seatId()]),
+          ]);
+
+          this.seatId.set([]);
         },
         error: (err) => {
           this.bookingErrorMessage.set(
-            err.status === 0
-              ? 'Unable to connect to the server. Check your connection and try again.'
-              : err.status === 401
-                ? 'Please sign in again before confirming your booking.'
-                : `Booking failed. Error: ${err.status}`,
+            getApiErrorMessage(
+              err,
+              'We could not confirm your booking. Check your selection and try again.',
+              {
+                0: 'Could not reach the server. Check your connection before trying again.',
+                400: 'The travel date or seat selection is invalid. Review your choices and try again.',
+                401: 'Your session has expired. Sign in again before confirming your booking.',
+                404: 'This journey or one of the selected seats is no longer available. Choose another option.',
+                409: 'One or more selected seats have just been booked. Refresh the seat map and choose again.',
+                422: 'Your booking details do not meet the requirements. Review your selections and try again.',
+              },
+            ),
           );
           console.error('Booking failed:', err);
         },
       });
-  }
+    }
 }

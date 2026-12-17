@@ -9,6 +9,7 @@ import { UsersService } from '../../services/users-service';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MainService } from '../../services/main-service';
 import { email } from '@angular/forms/signals';
+import { getApiErrorMessage } from '../../services/api-error-message';
 
 @Component({
   selector: 'app-login',
@@ -49,7 +50,17 @@ export class Login {
         this.forgotPasswordMessage.set(res.data)
       },
       error: (err) => {
-        this.forgotPasswordError.set('Something went wrong, please try again')
+        this.forgotPasswordError.set(
+          getApiErrorMessage(
+            err,
+            'We could not send a reset link. Check the email address and try again.',
+            {
+              0: 'Could not reach the server. Check your internet connection and try again.',
+              400: 'Enter a valid email address and try again.',
+              429: 'Too many reset requests. Wait a few minutes before trying again.',
+            },
+          ),
+        );
         console.log(err);
       }
     })
@@ -109,11 +120,15 @@ export class Login {
           },
           error: (err) => {
             this.errorMessage.set(
-              err.status === 0
-              ? 'Unable to connect to the server. Please check your internet connection.'
-              : err.status === 401
-              ? 'Your session could not be verified. Please sign in again.'
-              : 'Login succeeded, but we could not load your profile. Please try again.'
+              getApiErrorMessage(
+                err,
+                'You are signed in, but we could not load your profile. Please sign in again.',
+                {
+                  0: 'Could not reach the server to load your profile. Check your connection and sign in again.',
+                  401: 'Your session has expired. Sign in again to continue.',
+                  403: 'Your account does not have permission to view this profile.',
+                },
+              ),
             )
             this.tokenService.removeTokens();
           }
@@ -121,11 +136,17 @@ export class Login {
       },
       error: (err) => {
         this.errorMessage.set(
-          err.status === 0
-            ? 'Unable to connect to the server.'
-            : err.status === 401
-              ? 'Incorrect email or password.'
-              : 'Sign in failed. Please try again.'
+          getApiErrorMessage(
+            err,
+            'We could not sign you in. Check your details and try again.',
+            {
+              0: 'Could not reach the server. Check your internet connection and try again.',
+              400: 'Enter a valid email address and password.',
+              401: 'The email address or password is incorrect. Check your details and try again.',
+              403: 'Your email address may not be verified yet. Check your inbox for a verification code.',
+              429: 'Too many sign-in attempts. Wait a few minutes before trying again.',
+            },
+          ),
         );
         this.isLoading.set(false);
         this.loginForm.enable();
