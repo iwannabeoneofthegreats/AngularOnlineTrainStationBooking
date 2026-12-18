@@ -19,8 +19,6 @@ import {
   Validators,
 } from '@angular/forms';
 import IntlTelInput from '@intl-tel-input/angular';
-import 'intl-tel-input/styles';
-
 
 function passwordsMatch(control: AbstractControl): ValidationErrors | null {
   const { newPassword, confirmPassword } = control.value as {

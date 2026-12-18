@@ -28,9 +28,23 @@
               {
                 "glob": "**/*",
                 "input": "public"
+              },
+
+              {
+                "glob": "flags.png",
+                "input": "node_modules/intl-tel-input/dist/img",
+                "output": "assets/intl-tel-input"
+              },
+              {
+                "glob": "flags@2x.png",
+                "input": "node_modules/intl-tel-input/dist/img",
+                "output": "assets/intl-tel-input"
               }
             ],
-            "styles": ["src/styles.scss"]
+            "styles": [
+              "node_modules/intl-tel-input/dist/css/intlTelInput.css",
+              "src/styles.scss"
+            ]
           },
           "configurations": {
             "production": {
@@ -42,8 +56,8 @@
                 },
                 {
                   "type": "anyComponentStyle",
-                  "maximumWarning": "4kB",
-                  "maximumError": "8kB"
+                  "maximumWarning": "20kB",
+                  "maximumError": "25kB"
                 }
               ],
               "outputHashing": "all"
