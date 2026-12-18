@@ -934,7 +934,7 @@ form.information-grid:not(.password-form) .information-item input:invalid:not(:f
 }
 
 .profile-form-actions .profile-action {
-  min-width: 140px;
+  min-width: 160px;
   max-width: 100%;
   flex: 0 1 140px;
   cursor: pointer;
@@ -1283,4 +1283,15 @@ form.information-grid:not(.password-form) .information-item input:invalid:not(:f
 .phone-input-wrapper .iti__selected-country:focus-visible {
   outline: none;
   box-shadow: none;
+}
+
+.field-error {
+  display: block;
+  color: #dc5555;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.information-item input.input-invalid {
+  border-color: #dc5555;
 }

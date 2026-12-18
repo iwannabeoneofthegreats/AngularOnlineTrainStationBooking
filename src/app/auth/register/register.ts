@@ -49,12 +49,17 @@ export class Register {
       validators: [Validators.required, Validators.minLength(8)],
     }),
   });
-  verificationForm = new FormGroup({
-    verificationCode: new FormControl('', {
-      nonNullable: true,
-      validators: [Validators.required],
-    }),
-  });
+    verificationForm = new FormGroup({
+      verificationCode: new FormControl('', {
+        nonNullable: true,
+        validators: [
+          Validators.required,
+          Validators.minLength(6),
+          Validators.maxLength(6),
+          Validators.pattern(/^\d{6}$/),
+        ],
+      }),
+    });
 
   showPassword = signal(false);
   showVerification = signal(false);
@@ -148,6 +153,18 @@ export class Register {
       });
   }
 
+  onVerificationCodeInput(event: Event): void {
+    const input = event.target as HTMLInputElement;
+
+    const code = input.value
+      .replace(/\D/g, '')
+      .slice(0, 6);
+
+    input.value = code;
+
+    this.verificationForm.controls.verificationCode.setValue(code);
+  }
+
   verification() {
     if (this.isVerificationLoading()) return;
 
@@ -201,4 +218,95 @@ export class Register {
         }
       });
   }
+
+  onOtpInput(index: number, event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const container = input.parentElement;
+
+    if (!container) return;
+
+    const inputs = Array.from(
+      container.querySelectorAll<HTMLInputElement>('.verification-digit')
+    );
+
+    const digits = input.value.replace(/\D/g, '').slice(0, 6);
+
+    // Handles browser autofill or multiple digits entered at once.
+    if (digits.length > 1) {
+      digits.split('').forEach((digit, i) => {
+        if (inputs[index + i]) {
+          inputs[index + i].value = digit;
+        }
+      });
+    } else {
+      input.value = digits;
+    }
+
+    const code = inputs.map((item) => item.value).join('');
+
+    this.verificationForm.controls.verificationCode.setValue(code);
+
+    if (digits.length > 0) {
+      const nextIndex = Math.min(index + digits.length, 5);
+      inputs[nextIndex]?.focus();
+    }
+  }
+
+  onOtpKeydown(index: number, event: KeyboardEvent): void {
+    const input = event.target as HTMLInputElement;
+    const container = input.parentElement;
+
+    if (!container) return;
+
+    const inputs = Array.from(
+      container.querySelectorAll<HTMLInputElement>('.verification-digit')
+    );
+
+    if (event.key === 'Backspace' && !input.value && index > 0) {
+      event.preventDefault();
+
+      inputs[index - 1].value = '';
+      inputs[index - 1].focus();
+
+      const code = inputs.map((item) => item.value).join('');
+      this.verificationForm.controls.verificationCode.setValue(code);
+    }
+
+    if (event.key === 'ArrowLeft' && index > 0) {
+      event.preventDefault();
+      inputs[index - 1].focus();
+    }
+
+    if (event.key === 'ArrowRight' && index < 5) {
+      event.preventDefault();
+      inputs[index + 1].focus();
+    }
+  }
+
+  onOtpPaste(event: ClipboardEvent): void {
+    event.preventDefault();
+
+    const container = (event.target as HTMLInputElement).parentElement;
+
+    if (!container) return;
+
+    const inputs = Array.from(
+      container.querySelectorAll<HTMLInputElement>('.verification-digit')
+    );
+
+    const code = event.clipboardData
+      ?.getData('text')
+      .replace(/\D/g, '')
+      .slice(0, 6) ?? '';
+
+    inputs.forEach((input, index) => {
+      input.value = code[index] ?? '';
+    });
+
+    this.verificationForm.controls.verificationCode.setValue(code);
+
+    const focusIndex = Math.min(code.length, 5);
+    inputs[focusIndex]?.focus();
+  }
+  
 }

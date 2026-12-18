@@ -64,6 +64,7 @@
                 <span>My Profile</span>
                 <small>Personal details</small>
               </button>
+
               <button
                 type="button"
                 class="profile-nav-item"
@@ -74,6 +75,7 @@
                 <span>My Bookings</span>
                 <small>Tickets and journeys</small>
               </button>
+
               <button
                 type="button"
                 class="profile-nav-item"
@@ -96,6 +98,7 @@
                 <span>#{{ user.id }}</span>
               </div>
             </div>
+
             <button type="button" class="profile-action profile-sign-out" (click)="signOut()">
               Sign out
             </button>
@@ -108,7 +111,9 @@
                   <p class="section-kicker">Account details</p>
                   <h2 id="personal-info-heading">Personal information</h2>
                 </div>
+
                 <span class="information-count">6 details</span>
+
                 @if (!isEditing()) {
                   <button type="button" class="profile-action profile-edit-button" (click)="editProfile()">
                     Edit profile
@@ -117,16 +122,27 @@
               </div>
 
               @if (isEditing()) {
-                <form class="information-grid" (ngSubmit)="updateProfile()">
+                <form
+                  class="information-grid"
+                  (ngSubmit)="updateProfile()"
+                  novalidate
+                >
                   <label class="information-item">
                     <span>First name</span>
                     <input
                       type="text"
                       [ngModel]="firstName()"
-                      (ngModelChange)="firstName.set($event)"
+                      (ngModelChange)="firstName.set($event); profileFieldErrors.update(errors => ({ ...errors, firstName: '' })); profileUpdateErrorMessage.set('')"
                       name="firstName"
                       required
+                      autocomplete="given-name"
+                      [class.input-invalid]="!!profileFieldErrors()['firstName']"
+                      [attr.aria-invalid]="!!profileFieldErrors()['firstName']"
                     />
+
+                    @if (profileFieldErrors()['firstName']) {
+                      <span class="field-error">{{ profileFieldErrors()['firstName'] }}</span>
+                    }
                   </label>
 
                   <label class="information-item">
@@ -134,10 +150,17 @@
                     <input
                       type="text"
                       [ngModel]="lastName()"
-                      (ngModelChange)="lastName.set($event)"
+                      (ngModelChange)="lastName.set($event); profileFieldErrors.update(errors => ({ ...errors, lastName: '' })); profileUpdateErrorMessage.set('')"
                       name="lastName"
                       required
+                      autocomplete="family-name"
+                      [class.input-invalid]="!!profileFieldErrors()['lastName']"
+                      [attr.aria-invalid]="!!profileFieldErrors()['lastName']"
                     />
+
+                    @if (profileFieldErrors()['lastName']) {
+                      <span class="field-error">{{ profileFieldErrors()['lastName'] }}</span>
+                    }
                   </label>
 
                   <label class="information-item information-item--wide">
@@ -145,10 +168,18 @@
                     <input
                       type="email"
                       [ngModel]="email()"
-                      (ngModelChange)="email.set($event)"
+                      (ngModelChange)="email.set($event); profileFieldErrors.update(errors => ({ ...errors, email: '' })); profileUpdateErrorMessage.set('')"
                       name="email"
                       required
+                      email
+                      autocomplete="email"
+                      [class.input-invalid]="!!profileFieldErrors()['email']"
+                      [attr.aria-invalid]="!!profileFieldErrors()['email']"
                     />
+
+                    @if (profileFieldErrors()['email']) {
+                      <span class="field-error">{{ profileFieldErrors()['email'] }}</span>
+                    }
                   </label>
 
                   <label class="information-item information-item--wide phone-field">
@@ -174,9 +205,17 @@
                     <input
                       type="date"
                       [ngModel]="dateOfBirth()"
-                      (ngModelChange)="dateOfBirth.set($event)"
+                      (ngModelChange)="dateOfBirth.set($event); profileFieldErrors.update(errors => ({ ...errors, dateOfBirth: '' })); profileUpdateErrorMessage.set('')"
                       name="dateOfBirth"
+                      required
+                      [max]="today"
+                      [class.input-invalid]="!!profileFieldErrors()['dateOfBirth']"
+                      [attr.aria-invalid]="!!profileFieldErrors()['dateOfBirth']"
                     />
+
+                    @if (profileFieldErrors()['dateOfBirth']) {
+                      <span class="field-error">{{ profileFieldErrors()['dateOfBirth'] }}</span>
+                    }
                   </label>
 
                   <label class="information-item information-item--wide">
@@ -186,6 +225,7 @@
                       [ngModel]="address()"
                       (ngModelChange)="address.set($event)"
                       name="address"
+                      autocomplete="street-address"
                     />
                   </label>
 
@@ -194,9 +234,15 @@
                     <input
                       type="url"
                       [ngModel]="pictureUrl()"
-                      (ngModelChange)="pictureUrl.set($event)"
+                      (ngModelChange)="pictureUrl.set($event); profileFieldErrors.update(errors => ({ ...errors, pictureUrl: '' })); profileUpdateErrorMessage.set('')"
                       name="pictureUrl"
+                      [class.input-invalid]="!!profileFieldErrors()['pictureUrl']"
+                      [attr.aria-invalid]="!!profileFieldErrors()['pictureUrl']"
                     />
+
+                    @if (profileFieldErrors()['pictureUrl']) {
+                      <span class="field-error">{{ profileFieldErrors()['pictureUrl'] }}</span>
+                    }
                   </label>
 
                   @if (profileUpdateErrorMessage()) {
@@ -206,7 +252,11 @@
                   }
 
                   <div class="information-item information-item--wide profile-form-actions">
-                    <button type="submit" class="profile-action profile-save-button" [disabled]="isUpdatingProfile()">
+                    <button
+                      type="submit"
+                      class="profile-action profile-save-button"
+                      [disabled]="isUpdatingProfile()"
+                    >
                       {{ isUpdatingProfile() ? 'Saving…' : 'Save changes' }}
                     </button>
 
@@ -214,7 +264,7 @@
                       type="button"
                       class="profile-action profile-cancel-button"
                       [disabled]="isUpdatingProfile()"
-                      (click)="isEditing.set(false)"
+                      (click)="isEditing.set(false); profileFieldErrors.set({}); profileUpdateErrorMessage.set('')"
                     >
                       Cancel
                     </button>
@@ -292,6 +342,7 @@
                             {{ formatTravelDate(booking.travelDate) }}
                           </time>
                         </div>
+
                         @if (confirmingBookingDeletionId() !== booking.id) {
                           <button
                             type="button"
@@ -317,6 +368,7 @@
                               <p role="alert">{{ deleteBookingErrorMessage() }}</p>
                             }
                           </div>
+
                           <div class="booking-delete-actions">
                             <button
                               type="button"

@@ -52,6 +52,7 @@ export class Profile implements OnInit {
   isEditing = signal(false)
   isUpdatingProfile = signal(false);
   profileUpdateErrorMessage = signal('');
+  profileFieldErrors = signal<Record<string, string>>({});
   isLoading = signal(true);
   bookings = signal<BookingModel[]>([]);
   isBookingsLoading = signal(false);
@@ -63,6 +64,8 @@ export class Profile implements OnInit {
   confirmingBookingDeletionId = signal<number | null>(null);
   deletingBookingId = signal<number | null>(null);
   deleteBookingErrorMessage = signal('');
+  today = new Date().toLocaleDateString('en-CA');
+  
 
   firstName = signal('');
   lastName = signal('');
@@ -227,33 +230,92 @@ export class Profile implements OnInit {
   }
 
   editProfile() {
-  const user = this.profile();
+    const user = this.profile();
 
-  if (!user) return;
+    if (!user) return;
 
-  this.profileUpdateErrorMessage.set('');
-  this.firstName.set(user.firstName);
-  this.lastName.set(user.lastName);
-  this.email.set(user.email);
-  this.phoneNumber.set(user.details.phoneNumber || '');
-  this.address.set(user.details.address || '');
-  this.pictureUrl.set(user.details.pictureUrl || '');
-  this.dateOfBirth.set(user.details.dob || '');
+    this.profileUpdateErrorMessage.set('');
+    this.profileFieldErrors.set({});
+    this.firstName.set(user.firstName);
+    this.lastName.set(user.lastName);
+    this.email.set(user.email);
+    this.phoneNumber.set(user.details.phoneNumber || '');
+    this.address.set(user.details.address || '');
+    this.pictureUrl.set(user.details.pictureUrl || '');
+    this.dateOfBirth.set(user.details.dob || '');
 
-  this.isEditing.set(true);
-}
+    this.isEditing.set(true);
+  }
+
+  validateProfile(): boolean {
+    const errors: Record<string, string> = {};
+
+    if (!this.firstName().trim()) {
+      errors['firstName'] = 'Please enter your first name.';
+    }
+
+    if (!this.lastName().trim()) {
+      errors['lastName'] = 'Please enter your last name.';
+    }
+
+    if (!this.email().trim()) {
+      errors['email'] = 'Please enter your email address.';
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.email().trim())) {
+      errors['email'] = 'Please enter a valid email address.';
+    }
+
+    if (!this.dateOfBirth()) {
+      errors['dateOfBirth'] = 'Please enter your date of birth.';
+    } else if (this.dateOfBirth() > this.today) {
+      errors['dateOfBirth'] = 'Your date of birth cannot be in the future.';
+    }
+
+    if (this.pictureUrl().trim()) {
+      try {
+        const url = new URL(this.pictureUrl().trim());
+
+        if (url.protocol !== 'http:' && url.protocol !== 'https:') {
+          errors['pictureUrl'] = 'Please enter a valid image URL.';
+        }
+      } catch {
+        errors['pictureUrl'] = 'Please enter a valid image URL.';
+      }
+    }
+
+    this.profileFieldErrors.set(errors);
+
+    if (Object.keys(errors).length > 0) {
+      if (
+        errors['firstName'] ||
+        errors['lastName'] ||
+        errors['email'] === 'Please enter your email address.'
+      ) {
+        this.profileUpdateErrorMessage.set(
+          'Please fill in all required fields before saving your changes.'
+        );
+      } else {
+        this.profileUpdateErrorMessage.set('');
+      }
+
+      return false;
+    }
+
+    return true;
+  }
 
   updateProfile() {
   if (this.isUpdatingProfile()) return;
 
+  if (!this.validateProfile()) return;
+
   const body: UserRequest = {
-    firstName: this.firstName(),
-    lastName: this.lastName(),
-    email: this.email(),
+    firstName: this.firstName().trim(),
+    lastName: this.lastName().trim(),
+    email: this.email().trim(),
     phoneNumber: this.phoneNumber(),
-    address: this.address(),
-    pictureUrl: this.pictureUrl(),
-    dateOfBirth: this.dateOfBirth()
+    address: this.address().trim(),
+    pictureUrl: this.pictureUrl().trim(),
+    dateOfBirth: this.dateOfBirth() || null
   };
 
   this.profileUpdateErrorMessage.set('');

@@ -62,7 +62,7 @@ export interface UserRequest {
   phoneNumber: string;
   address: string;
   pictureUrl: string;
-  dateOfBirth: string;
+  dateOfBirth: string | null;
 }
 
 export interface UserUpdateResponse {

@@ -234,44 +234,63 @@
         <p class="form-message form-message--error" role="alert">{{ errorMessage() }}</p>
       }
 
-      <form class="register-form" [formGroup]="verificationForm" (ngSubmit)="verification()">
-        <label class="form-field" for="verification-code">
-          <span>Verification code</span>
-          <input
-            id="verification-code"
-            type="text"
-            formControlName="verificationCode"
-            inputmode="numeric"
-            autocomplete="one-time-code"
-            placeholder="Enter your code"
-            required
-            [class.input-invalid]="verificationForm.controls.verificationCode.invalid && verificationForm.controls.verificationCode.touched"
-            [attr.aria-invalid]="verificationForm.controls.verificationCode.invalid && verificationForm.controls.verificationCode.touched"
-            aria-describedby="verification-code-error"
-          />
-          <small id="verification-code-error">
-            @if (verificationForm.controls.verificationCode.touched && verificationForm.controls.verificationCode.hasError('required')) {
-              Enter your verification code.
-            }
-          </small>
-        </label>
+    <form class="register-form" [formGroup]="verificationForm" (ngSubmit)="verification()">
 
-        <button
-          class="create-account-button"
-          type="submit"
-          [disabled]="isVerificationLoading() || isResendingVerification()"
+      <div class="form-field verification-field">
+        <span>Verification code</span>
+
+        <div
+          class="verification-code-inputs"
+          role="group"
+          aria-label="Six-digit verification code"
         >
-          {{ isVerificationLoading() ? 'Verifying…' : 'Verify' }}
-        </button>
-        <button
-          class="create-account-button"
-          type="button"
-          [disabled]="isVerificationLoading() || isResendingVerification()"
-          (click)="resendVerificationEmail()"
+          @for (digit of [0, 1, 2, 3, 4, 5]; track digit) {
+            <input
+              class="verification-digit"
+              type="text"
+              inputmode="numeric"
+              [attr.autocomplete]="digit === 0 ? 'one-time-code' : 'off'"
+              [attr.maxlength]="digit === 0 ? 6 : 1"
+              [attr.aria-label]="'Digit ' + (digit + 1) + ' of 6'"
+              [class.input-invalid]="verificationForm.controls.verificationCode.invalid && verificationForm.controls.verificationCode.touched"
+              (input)="onOtpInput(digit, $event)"
+              (keydown)="onOtpKeydown(digit, $event)"
+              (paste)="onOtpPaste($event)"
+            />
+          }
+        </div>
+
+        <small id="verification-code-error">
+          @if (verificationForm.controls.verificationCode.touched && verificationForm.controls.verificationCode.hasError('required')) {
+            Enter your verification code.
+          } @else if (verificationForm.controls.verificationCode.touched && verificationForm.controls.verificationCode.invalid) {
+            Enter all 6 digits of your verification code.
+          }
+        </small>
+      </div>
+
+      <button
+        class="create-account-button"
+        type="submit"
+        [disabled]="isVerificationLoading() || isResendingVerification()"
+      >
+        {{ isVerificationLoading() ? 'Verifying…' : 'Verify' }}
+      </button>
+
+      <p class="resend-code-prompt">
+        Didn't receive a code?
+        <a
+          href="#"
+          (click)="$event.preventDefault(); resendVerificationEmail()"
+          [class.resend-code-link--disabled]="isVerificationLoading() || isResendingVerification()"
+          [attr.aria-disabled]="isVerificationLoading() || isResendingVerification()"
+          [attr.tabindex]="isVerificationLoading() || isResendingVerification() ? -1 : 0"
         >
           {{ isResendingVerification() ? 'Resending…' : 'Resend code' }}
-        </button>
-      </form>
+        </a>
+      </p>
+
+    </form>
 
       <p class="sign-in-prompt">
         Need help?
