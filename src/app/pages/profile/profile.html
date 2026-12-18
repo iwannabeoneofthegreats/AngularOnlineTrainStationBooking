@@ -151,14 +151,22 @@
                     />
                   </label>
 
-                  <label class="information-item">
+                  <label class="information-item information-item--wide phone-field">
                     <span>Phone number</span>
-                    <input
-                      type="tel"
-                      [ngModel]="phoneNumber()"
-                      (ngModelChange)="phoneNumber.set($event)"
-                      name="phoneNumber"
-                    />
+
+                    <div class="phone-input-wrapper">
+                      <intl-tel-input
+                        initialCountry="ge"
+                        [loadUtils]="loadUtils"
+                        [ngModel]="phoneNumber()"
+                        (ngModelChange)="phoneNumber.set($event)"
+                        [inputAttributes]="{
+                          placeholder: 'Enter your phone number',
+                          autocomplete: 'tel'
+                        }"
+                        name="phoneNumber"
+                      />
+                    </div>
                   </label>
 
                   <label class="information-item">
@@ -397,7 +405,7 @@
                   <span class="security-badge">Account protection</span>
                 </div>
 
-                <p class="password-description">
+                <p style="padding-top: 20px;" class="password-description">
                   Choose a new password with at least 8 characters.
                 </p>
 

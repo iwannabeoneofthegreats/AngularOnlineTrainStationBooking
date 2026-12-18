@@ -1,3 +1,4 @@
+
 @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap');
 
 :root {
@@ -60,13 +61,17 @@ a {
   outline-offset: 3px;
 }
 
+// ========================================
+// Animated button borders
+// ========================================
+
 @property --button-border-angle {
   syntax: '<angle>';
   inherits: false;
   initial-value: 0deg;
 }
 
-button,
+button:not(.forgot-password-toggle):not(.forgot-password-cancel):not(.show-password):not(.iti__selected-country),
 .booking-button,
 .hero-action,
 .schedule-book-action,
@@ -75,9 +80,7 @@ button,
   isolation: isolate;
 }
 
-
-
-button::after,
+button:not(.forgot-password-toggle):not(.forgot-password-cancel):not(.show-password):not(.iti__selected-country)::after,
 .booking-button::after,
 .hero-action::after,
 .schedule-book-action::after,
@@ -101,12 +104,13 @@ button::after,
   pointer-events: none;
   animation: button-border-color-lap 2.4s linear infinite;
   transition: opacity 260ms ease;
-  -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+  -webkit-mask: linear-gradient(#fff 0 0) padding-box,
+    linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
 }
 
-button:hover::after,
+button:not(.forgot-password-toggle):not(.forgot-password-cancel):not(.show-password):not(.iti__selected-country):hover::after,
 .booking-button:hover::after,
 .hero-action:hover::after,
 .schedule-book-action:hover::after,
@@ -120,14 +124,29 @@ button:hover::after,
   }
 }
 
+// ========================================
+// Page backgrounds
+// ========================================
+
 .home,
 .trains-page,
 .train-details-page {
   padding-bottom: 32px;
-  background: linear-gradient(125deg, #cfe3ff 0%, #ffead9 28%, #d1efe9 58%, #e1dcff 82%, #cfe3ff 100%);
+  background: linear-gradient(
+    125deg,
+    #cfe3ff 0%,
+    #ffead9 28%,
+    #d1efe9 58%,
+    #e1dcff 82%,
+    #cfe3ff 100%
+  );
   background-size: 280% 280%;
   animation: page-gradient-flow 26s ease-in-out infinite;
 }
+
+// ========================================
+// Home page entrance animations
+// ========================================
 
 .home .hero-art {
   animation: page-enter 900ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
@@ -279,17 +298,9 @@ button:hover::after,
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-
-  .home,
-  .trains-page,
-  .train-details-page {
-    animation: none;
-  }
-}
+// ========================================
+// Hero illustration
+// ========================================
 
 .hero-art {
   position: absolute;
@@ -414,6 +425,10 @@ button:hover::after,
     transform: scale(1.35);
   }
 }
+
+// ========================================
+// Home sections
+// ========================================
 
 .section-kicker {
   color: var(--color-blue);
@@ -570,41 +585,103 @@ button:hover::after,
   stroke: none;
 }
 
+// ========================================
+// Footer
+// ========================================
+
+
+/* ========================================
+   Footer
+======================================== */
+
 .site-footer {
-  display: flex;
+  display: grid;
   width: min(100% - 48px, 1184px);
-  min-height: 88px;
+  min-height: 104px;
   margin: 0 auto;
-  padding: 20px 20px;
+  padding: 24px 0;
+  grid-template-columns: 1fr auto;
+  grid-template-rows: auto auto;
+  grid-template-areas:
+    "logo note"
+    "tagline note";
+  align-content: center;
   align-items: center;
-  gap: 16px;
-  border-top: 1px solid var(--color-divider);
-  border: 1px solid #b6b6b6;
-  border-radius: 40px;
+  column-gap: 40px;
+  row-gap: 2px;
+  border-top: 1px solid rgba(17, 17, 17, 0.12);
 }
 
 .footer-logo {
+  grid-area: logo;
+  width: fit-content;
   color: var(--color-ink);
-  font-size: 21px;
-  font-weight: 800;
-  letter-spacing: -0.055em;
+  font-size: 25px;
+  font-weight: 700;
+  letter-spacing: -0.065em;
+  line-height: 1.2;
 }
 
 .footer-logo span {
   color: var(--color-blue);
 }
 
-.site-footer p,
-.footer-note {
+.site-footer p {
+  grid-area: tagline;
   margin: 0;
   color: var(--color-graphite);
-  font-size: 13px;
-  line-height: 1.45;
+  font-size: 12px;
+  line-height: 1.5;
 }
 
 .footer-note {
-  margin-left: auto;
+  grid-area: note;
+  max-width: 260px;
+  margin: 0;
+  color: var(--color-graphite);
+  font-size: 13px;
+  line-height: 1.6;
+  text-align: right;
 }
+
+/* ========================================
+   Responsive footer
+======================================== */
+
+@media (max-width: 620px) {
+  .site-footer {
+    width: calc(100% - 40px);
+    min-height: 0;
+    padding: 22px 0;
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto auto;
+    grid-template-areas:
+      "logo"
+      "tagline"
+      "note";
+    row-gap: 4px;
+  }
+
+  .footer-logo {
+    font-size: 24px;
+  }
+
+  .site-footer p {
+    font-size: 11px;
+  }
+
+  .footer-note {
+    max-width: none;
+    margin-top: 12px;
+    font-size: 12px;
+    text-align: left;
+  }
+}
+
+
+// ========================================
+// Responsive home styles
+// ========================================
 
 @media (max-width: 900px) {
   .feature-grid {
@@ -674,23 +751,12 @@ button:hover::after,
     margin-top: -6px;
   }
 
-  .site-footer {
-    width: calc(100% - 40px);
-    padding: 20px 0 24px;
-    flex-wrap: wrap;
-    gap: 8px 14px;
-    padding: 2px;
-  }
 
-  .site-footer p {
-    flex: 1 1 calc(100% - 100px);
-  }
-
-  .footer-note {
-    width: 100%;
-    margin-left: 0;
-  }
 }
+
+// ========================================
+// Destinations
+// ========================================
 
 .destinations {
   padding: 48px 24px 160px;
@@ -905,17 +971,20 @@ button:hover::after,
   line-height: 1.5;
 }
 
+// ========================================
+// Booking CTA
+// ========================================
+
 .booking-cta {
   width: min(100% - 48px, 1184px);
   margin: 128px auto;
   padding: 30px 24px;
   border: 1px solid rgba(24, 120, 236, 0.24);
-  border-radius: 36px;
-  background:   rgba(255, 255, 255, 0.39);
+  border-radius: 100px;
+  background: rgba(255, 255, 255, 0.39);
   box-shadow: 0 14px 38px rgba(17, 47, 80, 0.06);
   backdrop-filter: blur(12px);
   text-align: center;
-  border-radius: 100px;
 }
 
 .booking-cta h2 {
@@ -954,7 +1023,8 @@ button:hover::after,
   font-weight: 700;
   line-height: 1.4;
   text-decoration: none;
-  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, transform 180ms ease;
+  transition: background-color 180ms ease, border-color 180ms ease,
+    color 180ms ease, transform 180ms ease;
 }
 
 .booking-button:hover {
@@ -981,6 +1051,10 @@ button:hover::after,
   color: var(--color-blue);
 }
 
+// ========================================
+// Responsive destinations
+// ========================================
+
 @media (max-width: 900px) {
   .destination-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -998,6 +1072,9 @@ button:hover::after,
     gap: 16px;
   }
 
+  .booking-cta {
+    border-radius: 32px;
+  }
 
   .booking-cta-actions {
     flex-direction: column;
@@ -1017,7 +1094,21 @@ button:hover::after,
   }
 }
 
+// ========================================
+// Reduced motion
+// ========================================
+
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .home,
+  .trains-page,
+  .train-details-page {
+    animation: none;
+  }
+
   .hero-orbit--outer,
   .hero-sun-glow,
   .hero-sun,
@@ -1053,7 +1144,7 @@ button:hover::after,
     transition: none;
   }
 
-  button::after,
+  button:not(.forgot-password-toggle)::after,
   .booking-button::after,
   .hero-action::after,
   .schedule-book-action::after,
@@ -1079,4 +1170,103 @@ button:hover::after,
   .booking-page .coach-option:hover:not(:disabled) {
     transform: none;
   }
+}
+
+// ========================================
+// International phone input
+// ========================================
+
+.iti {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+}
+
+.iti input.iti__tel-input {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 12px 10px 52px;
+  border: 1px solid #ccd8e5;
+  border-radius: 11px;
+  outline: none;
+  background: var(--color-white);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 700;
+  box-shadow: inset 0 1px 2px rgba(17, 47, 80, 0.04);
+  transition: border-color 180ms ease, box-shadow 180ms ease,
+    background-color 180ms ease;
+}
+
+.iti input.iti__tel-input:hover {
+  border-color: #a9bdd2;
+}
+
+.iti input.iti__tel-input:focus {
+  border-color: var(--color-blue);
+  background: #fff;
+  box-shadow: 0 0 0 4px rgba(24, 120, 236, 0.11);
+}
+
+// ========================================
+// International phone input dropdown
+// ========================================
+
+.iti {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+}
+
+.iti__dropdown-content {
+  z-index: 1000;
+}
+
+.iti__country-container {
+  z-index: 2;
+}
+
+.phone-field {
+  position: relative;
+  z-index: 5;
+}
+
+.information-item:has(.iti) {
+  overflow: visible;
+}
+
+// ========================================
+// Country dropdown animation
+// ========================================
+
+.iti__country-list {
+  transform-origin: top left;
+  animation: country-dropdown-enter 450ms
+    cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes country-dropdown-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+// ========================================
+// Country dropdown search input
+// ========================================
+
+.iti__search-input,
+.iti__search-input:hover,
+.iti__search-input:focus {
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  border-radius: 8px;
 }

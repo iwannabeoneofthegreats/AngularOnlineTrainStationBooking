@@ -920,21 +920,23 @@ form.information-grid:not(.password-form) .information-item input:invalid:not(:f
 
 .profile-form-actions {
   display: flex !important;
+  width: 100%;
+  min-width: 0;
   min-height: 72px !important;
   padding: 12px !important;
+  grid-column: 1 / -1;
   flex-direction: row !important;
   align-items: center;
   justify-content: flex-end;
+  flex-wrap: wrap;
   gap: 10px;
-  background: transparent;
-}
-
-.profile-form-actions.profile-action {
   background: transparent;
 }
 
 .profile-form-actions .profile-action {
   min-width: 140px;
+  max-width: 100%;
+  flex: 0 1 140px;
   cursor: pointer;
 }
 
@@ -1014,7 +1016,7 @@ form.information-grid:not(.password-form) .information-item input:invalid:not(:f
 
 @media (max-width: 820px) {
   .profile-page {
-    padding: 104px 16px 48px;
+  padding: 142px 24px 72px;
   }
 
   .profile-layout {
@@ -1167,11 +1169,15 @@ form.information-grid:not(.password-form) .information-item input:invalid:not(:f
   }
 
   .profile-form-actions {
+    align-items: stretch;
     flex-direction: column !important;
+    flex-wrap: nowrap;
   }
 
   .profile-form-actions .profile-action {
     width: 100%;
+    max-width: 100%;
+    flex: 0 0 auto;
   }
 }
 
@@ -1199,4 +1205,82 @@ form.information-grid:not(.password-form) .information-item input:invalid:not(:f
   form.information-grid .information-item input {
     transition: none;
   }
+}
+
+/* Phone number field */
+
+.phone-field {
+  overflow: visible;
+}
+
+.phone-input-wrapper {
+  width: 100%;
+  min-width: 0;
+  margin-top: 4px;
+}
+
+.phone-input-wrapper intl-tel-input {
+  display: block;
+  width: 100%;
+}
+
+/* Phone input itself */
+.phone-input-wrapper intl-tel-input input {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 12px 10px 52px;
+  border: 1px solid #ccd8e5;
+  border-radius: 11px;
+  outline: none;
+  background: var(--color-white);
+  color: var(--color-ink);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  box-shadow: inset 0 1px 2px rgba(17, 47, 80, 0.04);
+  transition: border-color 180ms ease, box-shadow 180ms ease,
+    background-color 180ms ease;
+}
+
+.phone-input-wrapper intl-tel-input input:hover {
+  border-color: #a9bdd2;
+}
+
+.phone-input-wrapper intl-tel-input input:focus {
+  border-color: var(--color-blue);
+  background: #fff;
+  box-shadow: 0 0 0 4px rgba(24, 120, 236, 0.11);
+}
+
+/* Country selector */
+.phone-input-wrapper .iti {
+  width: 100%;
+}
+
+.phone-input-wrapper .iti__country-container {
+  border: 0;
+}
+
+.phone-input-wrapper .iti__selected-country {
+  height: 100%;
+  padding: 0 8px 0 12px;
+  border: 0;
+  border-radius: 10px 0 0 10px;
+  background: transparent;
+  box-shadow: none;
+}
+
+.phone-input-wrapper .iti__selected-country:hover {
+  background: #f3f7fc;
+}
+
+.phone-input-wrapper .iti__selected-country-primary {
+  border: 0;
+  box-shadow: none;
+}
+
+.phone-input-wrapper .iti__selected-country:focus,
+.phone-input-wrapper .iti__selected-country:focus-visible {
+  outline: none;
+  box-shadow: none;
 }

@@ -28,6 +28,7 @@ export class Navbar implements AfterViewInit, OnDestroy {
 
   isPastHero = signal(false);
   isProfilePage = signal(false);
+  isAuthPage = signal(false);
   isMenuOpen = signal(false);
 
   profile = this.userService.profile;
@@ -59,6 +60,10 @@ export class Navbar implements AfterViewInit, OnDestroy {
   private updateProfilePage(): void {
     this.isProfilePage.set(
       this.router.url.startsWith('/profile')
+    );
+    this.isAuthPage.set(
+      this.router.url.startsWith('/auth/login') ||
+      this.router.url.startsWith('/auth/register')
     );
   }
 

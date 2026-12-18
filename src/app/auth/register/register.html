@@ -1,7 +1,7 @@
 <main class="register-page">
-    @if(!showVerification()){  
-    <a class="brand" href="/" aria-label="Trainly home">trainly<span>.</span></a>
+  <app-navbar class="auth-page-navbar" />
 
+  @if (!showVerification()) {
   <section class="register-layout" aria-labelledby="register-title">
     <aside class="register-welcome">
       <div class="welcome-art" aria-hidden="true">
@@ -173,11 +173,9 @@
   </section>
 
   <p class="register-footer">By creating an account, you’re ready for wherever the tracks take you.</p>
-}@else {
-  <div class="verification-header">
-    <a class="brand" href="/" aria-label="Trainly home">trainly<span>.</span></a>
-
-    @if (showVerificationSuccess()) {
+} @else {
+  @if (showVerificationSuccess()) {
+    <div class="verification-header">
       <div class="verification-success-toast" role="status">
         <span class="verification-success-icon" aria-hidden="true">
           <svg viewBox="0 0 24 24">
@@ -189,8 +187,8 @@
           <p class="verification-success-description">Your account is ready. Taking you home…</p>
         </div>
       </div>
-    }
-  </div>
+    </div>
+  }
 
   <section class="register-layout" aria-labelledby="verification-title">
     <aside class="register-welcome">

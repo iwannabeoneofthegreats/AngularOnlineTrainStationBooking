@@ -90,7 +90,7 @@
   width: min(100% - 96px, 1184px);
   min-height: 600px;
   margin: 0 auto;
-  padding: 82px 0 30px;
+  padding: 112px 0 30px;
   flex-direction: column;
   align-items: flex-start;
 }
@@ -492,7 +492,7 @@
   .hero-content {
     width: calc(100% - 64px);
     min-height: 560px;
-    padding-top: 70px;
+    padding-top: 90px;
   }
 
   .search-fields {
@@ -527,15 +527,16 @@
 
 @media (max-width: 620px) {
   .hero {
+    width: calc(100% - 32px);
     min-height: 0;
-    margin: 8px 8px 0;
+    margin: 8px auto 0;
     border-radius: 24px;
   }
 
   .hero-content {
-    width: calc(100% - 40px);
+    width: calc(100% - 32px);
     min-height: 0;
-    padding: 62px 0 22px;
+    padding: 112px 0 22px;
   }
 
   .hero-copy h1 {

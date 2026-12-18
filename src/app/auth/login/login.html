@@ -1,8 +1,8 @@
 <main class="register-page">
-  <div class="verification-header">
-    <a class="brand" href="/" aria-label="Trainly home">trainly<span>.</span></a>
+  <app-navbar class="auth-page-navbar" />
 
-    @if (showLoginSuccess()) {
+  @if (showLoginSuccess()) {
+    <div class="verification-header">
       <div class="verification-success-toast" role="status">
         <span class="verification-success-icon" aria-hidden="true">
           <svg viewBox="0 0 24 24">
@@ -14,8 +14,8 @@
           <p class="verification-success-description">Welcome back. Taking you home…</p>
         </div>
       </div>
-    }
-  </div>
+    </div>
+  }
 
   <section class="register-layout" aria-labelledby="login-title">
     <aside class="register-welcome">

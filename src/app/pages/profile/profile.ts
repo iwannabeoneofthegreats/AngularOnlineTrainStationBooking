@@ -18,6 +18,8 @@ import {
   ValidationErrors,
   Validators,
 } from '@angular/forms';
+import IntlTelInput from '@intl-tel-input/angular';
+import 'intl-tel-input/styles';
 
 
 function passwordsMatch(control: AbstractControl): ValidationErrors | null {
@@ -31,7 +33,7 @@ function passwordsMatch(control: AbstractControl): ValidationErrors | null {
 
 @Component({
   selector: 'app-profile',
-  imports: [RouterLink, FormsModule, ReactiveFormsModule, CurrencyPipe, Navbar],
+  imports: [RouterLink, FormsModule, ReactiveFormsModule, CurrencyPipe, Navbar, IntlTelInput],
   templateUrl: './profile.html',
   styleUrl: './profile.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -42,6 +44,7 @@ export class Profile implements OnInit {
   private authService = inject(AuthService);
   private tokenService = inject(TokenService);
   private router = inject(Router);
+  loadUtils = () => import('intl-tel-input/utils');
 
   profile = this.usersService.profile;
   profileErrorMessage = signal('');

@@ -1,6 +1,7 @@
 <header
   class="navbar"
-  [class.navbar--scrolled]="isPastHero() || isProfilePage()"
+  [class.navbar--scrolled]="isPastHero() || isProfilePage() || isAuthPage()"
+  [class.navbar--profile]="isProfilePage()"
   (keydown.escape)="closeMenu()"
 >
   <a routerLink="/" class="logo" (click)="closeMenu()">

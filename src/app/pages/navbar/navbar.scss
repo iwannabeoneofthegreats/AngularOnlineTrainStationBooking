@@ -8,6 +8,13 @@
   animation: navbar-enter 650ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
+:host(.auth-page-navbar) {
+  position: relative;
+  top: auto;
+  width: 100%;
+  margin-bottom: 0;
+}
+
 @keyframes navbar-enter {
   from {
     opacity: 0;
@@ -68,8 +75,26 @@
   color: var(--color-blue);
 }
 
-.navbar--scrolled .navigation a:hover {
-  background: #edf4fc;
+.navbar--profile .navigation a {
+  position: relative;
+  text-decoration: none;
+}
+
+.navbar--profile .navigation a::after {
+  position: absolute;
+  right: 16px;
+  bottom: 2px;
+  left: 16px;
+  height: 1px;
+  background: var(--color-blue);
+  content: '';
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 450ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.navbar--profile .navigation a:hover::after {
+  transform: scaleX(1);
 }
 
 .navbar--scrolled .navigation a.active {
@@ -109,7 +134,10 @@
   letter-spacing: -0.07em;
   line-height: 1;
   text-decoration: none;
-  transition: color 220ms ease;
+  transition: color 220ms ease, transform 300ms ease;
+  &:hover {
+    transform: translateY(-2px);
+  }
 }
 
 .logo span {

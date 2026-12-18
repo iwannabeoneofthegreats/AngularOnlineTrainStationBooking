@@ -10,10 +10,11 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { MainService } from '../../services/main-service';
 import { email } from '@angular/forms/signals';
 import { getApiErrorMessage } from '../../services/api-error-message';
+import { Navbar } from '../../pages/navbar/navbar';
 
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, Navbar],
   templateUrl: './login.html',
   styleUrl: './login.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
