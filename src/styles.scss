@@ -1274,3 +1274,18 @@ button:not(.forgot-password-toggle):not(.forgot-password-cancel):not(.show-passw
   box-shadow: none !important;
   border-radius: 8px;
 }
+
+// ========================================
+// Disable animated button borders on mobile
+// ========================================
+
+@media (max-width: 700px) {
+  button::after,
+  .booking-button::after,
+  .hero-action::after,
+  .schedule-book-action::after,
+  .account-actions a::after {
+    display: none !important;
+    animation: none !important;
+  }
+}
