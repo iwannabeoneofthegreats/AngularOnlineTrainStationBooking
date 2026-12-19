@@ -102,6 +102,14 @@ export interface BookingsResponse {
   data: BookingData;
 }
 
+export interface EditBookingRequest {
+  travelDate: string
+}
+
+export interface EditBookingResponse {
+  data: number
+}
+
 export interface DeleteBookingResponse {
   data: number
 }

@@ -2,7 +2,30 @@
 <div class="profile-wrapper">
   <app-navbar />
 
+@if (successMessage()) {
+  <div class="success-toast-wrapper">
+    <div
+      class="success-toast"
+      [class.success-toast--leaving]="isToastLeaving()"
+      role="status"
+      aria-live="polite"
+    >
+    <span class="success-toast-icon">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m5 12 4 4L19 6" />
+        </svg>
+      </span>
+
+      <div class="success-toast-content">
+        <strong>Success!</strong>
+        <span>Your travel date has been updated.</span>
+      </div>
+    </div>
+  </div>
+}
+
   <main class="profile-page">
+
     @if (isLoading()) {
       <section class="profile-empty">
         <h2>Loading profile...</h2>
@@ -334,87 +357,125 @@
               } @else if (bookings().length) {
                 <div class="booking-list">
                   @for (booking of bookings(); track booking.id) {
-                    <article class="booking-card">
-                      <div class="booking-card-heading">
-                        <div class="booking-card-meta">
-                          <span class="booking-card-reference">Booking #{{ booking.id }}</span>
-                          <time [attr.datetime]="booking.travelDate">
-                            {{ formatTravelDate(booking.travelDate) }}
-                          </time>
-                        </div>
-
-                        @if (confirmingBookingDeletionId() !== booking.id) {
-                          <button
-                            type="button"
-                            class="booking-delete-button"
-                            [disabled]="deletingBookingId() !== null"
-                            (click)="requestBookingDeletion(booking.id)"
-                            aria-label="Delete booking {{ booking.id }}"
-                          >
-                            <svg viewBox="0 0 24 24" aria-hidden="true">
-                              <path d="M9 3h6l1 2h4v2H4V5h4l1-2Zm-2 6h10l-1 10H8L7 9Zm3 2v6m4-6v6" />
-                            </svg>
-                            <span>Delete</span>
-                          </button>
-                        }
+                  <article class="booking-card">
+                    <div class="booking-route">
+                      <div>
+                        <span>From</span>
+                        <strong>{{ booking.origin }}</strong>
                       </div>
-
-                      @if (confirmingBookingDeletionId() === booking.id) {
-                        <div class="booking-delete-confirmation" role="alert" aria-live="polite">
-                          <div class="booking-delete-copy">
-                            <strong>Cancel this booking?</strong>
-                            <span>This action cannot be undone.</span>
-                            @if (deleteBookingErrorMessage()) {
-                              <p role="alert">{{ deleteBookingErrorMessage() }}</p>
-                            }
-                          </div>
-
-                          <div class="booking-delete-actions">
-                            <button
-                              type="button"
-                              class="booking-delete-cancel"
-                              [disabled]="deletingBookingId() === booking.id"
-                              (click)="cancelBookingDeletion()"
-                            >
-                              Keep booking
-                            </button>
-                            <button
-                              type="button"
-                              class="booking-delete-confirm"
-                              [disabled]="deletingBookingId() === booking.id"
-                              (click)="deleteBooking(booking.id)"
-                            >
-                              {{ deletingBookingId() === booking.id ? 'Deleting…' : 'Yes, delete' }}
-                            </button>
-                          </div>
-                        </div>
-                      }
-
-                      <div class="booking-route">
-                        <div>
-                          <span>From</span>
-                          <strong>{{ booking.origin }}</strong>
-                        </div>
-                        <span class="booking-route-arrow" aria-hidden="true">→</span>
-                        <div>
-                          <span>To</span>
-                          <strong>{{ booking.destination }}</strong>
-                        </div>
+                      <span class="booking-route-arrow" aria-hidden="true">→</span>
+                      <div>
+                        <span>To</span>
+                        <strong>{{ booking.destination }}</strong>
                       </div>
+                    </div>
 
-                      <div class="booking-card-details">
-                        <span>{{ booking.trainName }} · Train {{ booking.trainNumber }}</span>
-                        <time [attr.datetime]="booking.departureTime">
-                          {{ formatDeparture(booking.departureTime) }}
+                    <div class="booking-card-details">
+                      <span>{{ booking.trainName }} · Train {{ booking.trainNumber }}</span>
+                      <time [attr.datetime]="booking.departureTime">
+                        {{ formatDeparture(booking.departureTime) }}
+                      </time>
+                    </div>
+
+                    <div class="booking-card-footer">
+                      <span>{{ booking.coachClass }} · Coach {{ booking.coachNumber }}</span>
+                      <span>Seat {{ booking.seatNumber }}</span>
+                      <strong>{{ booking.price | currency:'GEL':'symbol-narrow':'1.2-2' }}</strong>
+                    </div>
+
+                    <div class="booking-card-heading">
+                      <div class="booking-card-meta">
+                        <span class="booking-card-reference">Booking #{{ booking.id }}</span>
+
+                        <time [attr.datetime]="booking.travelDate">
+                          {{ formatTravelDate(booking.travelDate) }}
                         </time>
                       </div>
 
-                      <div class="booking-card-footer">
-                        <span>{{ booking.coachClass }} · Coach {{ booking.coachNumber }}</span>
-                        <span>Seat {{ booking.seatNumber }}</span>
-                        <strong>{{ booking.price | currency:'GEL':'symbol-narrow':'1.2-2' }}</strong>
+                      <div class="booking-card-actions">
+                        @if (editingBookingId() === booking.id) {
+                          <input
+                            type="date"
+                            class="booking-date-input"
+                            [value]="editingTravelDate()"
+                            (input)="editingTravelDate.set($any($event.target).value)"
+                          />
+
+                          <button
+                            type="button"
+                            class="booking-edit-button"
+                            [disabled]="isSavingBookingDate() || !editingTravelDate()"
+                            (click)="saveBookingDate(booking.id)"
+                          >
+                            {{ isSavingBookingDate() ? 'Saving…' : 'Save changes' }}
+                          </button>
+
+                          <button
+                            type="button"
+                            class="booking-delete-button"
+                            [disabled]="isSavingBookingDate()"
+                            (click)="cancelEditingBooking()"
+                          >
+                            Cancel
+                          </button>
+                        } @else {
+                          <button
+                            type="button"
+                            class="booking-edit-button"
+                            (click)="startEditingBooking(booking)"
+                          >
+                            Edit date
+                          </button>
+
+                          @if (confirmingBookingDeletionId() !== booking.id) {
+                            <button
+                              type="button"
+                              class="booking-delete-button"
+                              [disabled]="deletingBookingId() !== null"
+                              (click)="requestBookingDeletion(booking.id)"
+                            >
+                              <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M9 3h6l1 2h4v2H4V5h4l1-2Zm-2 6h10l-1 10H8L7 9Zm3 2v6m4-6v6" />
+                              </svg>
+                              <span>Delete</span>
+                            </button>
+                          }
+                        }
                       </div>
-                    </article>
+                    </div>
+                    @if (confirmingBookingDeletionId() === booking.id) {
+                      <div class="booking-delete-confirmation" role="alert" aria-live="polite">
+                        <div class="booking-delete-copy">
+                          <strong>Cancel this booking?</strong>
+                          <span>This action cannot be undone.</span>
+
+                          @if (deleteBookingErrorMessage()) {
+                            <p role="alert">{{ deleteBookingErrorMessage() }}</p>
+                          }
+                        </div>
+
+                        <div class="booking-delete-actions">
+                          <button
+                            type="button"
+                            class="booking-delete-cancel"
+                            [disabled]="deletingBookingId() === booking.id"
+                            (click)="cancelBookingDeletion()"
+                          >
+                            Keep booking
+                          </button>
+
+                          <button
+                            type="button"
+                            class="booking-delete-confirm"
+                            [disabled]="deletingBookingId() === booking.id"
+                            (click)="deleteBooking(booking.id)"
+                          >
+                            {{ deletingBookingId() === booking.id ? 'Deleting…' : 'Yes, delete' }}
+                          </button>
+                        </div>
+                      </div>
+                    }
+                  </article>
                   }
                 </div>
 

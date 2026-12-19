@@ -4,7 +4,7 @@ import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../auth/auth-service';
 import { UsersService } from '../../services/users-service';
 import { ChangePasswordRequest, UserRequest } from '../../models/auth.model';
-import { Booking as BookingModel } from '../../models/trains.model';
+import { Booking, Booking as BookingModel, EditBookingRequest } from '../../models/trains.model';
 import { MainService } from '../../services/main-service';
 import { TokenService } from '../../services/token-service';
 import { Navbar } from '../navbar/navbar';
@@ -63,6 +63,10 @@ export class Profile implements OnInit {
   deletingBookingId = signal<number | null>(null);
   deleteBookingErrorMessage = signal('');
   today = new Date().toLocaleDateString('en-CA');
+  editingBookingId = signal<number | null>(null);
+  editingTravelDate = signal('');
+  successMessage = signal(false);
+  isToastLeaving = signal(false);
   
 
   firstName = signal('');
@@ -169,6 +173,89 @@ export class Profile implements OnInit {
 
     this.confirmingBookingDeletionId.set(null);
     this.deleteBookingErrorMessage.set('');
+  }
+
+  isSavingBookingDate = signal(false);
+  editBookingErrorMessage = signal('');
+
+  startEditingBooking(booking: Booking): void {
+    if (this.isSavingBookingDate()) return;
+
+    this.editBookingErrorMessage.set('');
+    this.editingBookingId.set(booking.id);
+    this.editingTravelDate.set(booking.travelDate.slice(0, 10));
+  }
+
+  cancelEditingBooking(): void {
+    if (this.isSavingBookingDate()) return;
+
+    this.editingBookingId.set(null);
+    this.editingTravelDate.set('');
+    this.editBookingErrorMessage.set('');
+  }
+
+  saveBookingDate(id: number): void {
+    if (
+      this.editingBookingId() !== id ||
+      !this.editingTravelDate() ||
+      this.isSavingBookingDate()
+    ) {
+      return;
+    }
+
+    const body: EditBookingRequest = {
+      travelDate: new Date(`${this.editingTravelDate()}T12:00:00`).toISOString()
+    };
+
+    this.editBookingErrorMessage.set('');
+    this.isSavingBookingDate.set(true);
+
+    this.mainService.editBooking(id, body).subscribe({
+      next: () => {
+        this.bookings.update((current) =>
+          current.map((booking) =>
+            booking.id === id
+              ? { ...booking, travelDate: body.travelDate }
+              : booking
+          )
+        );
+
+        this.isSavingBookingDate.set(false);
+        this.cancelEditingBooking();
+
+        this.successMessage.set(true)
+        this.isToastLeaving.set(false);
+
+        setTimeout(() => {
+          this.isToastLeaving.set(true);
+
+          setTimeout(() => {
+            this.successMessage.set(false);
+            this.isToastLeaving.set(false);
+          }, 450);
+
+        }, 2000);
+
+      },
+      error: (err) => {
+        console.error('Failed to update booking date:', err);
+
+        this.editBookingErrorMessage.set(
+          getApiErrorMessage(
+            err,
+            'We could not update your travel date. Please try again.',
+            {
+              0: 'Could not reach the server. Check your internet connection.',
+              400: 'The selected travel date is invalid.',
+              401: 'Your session has expired. Sign in again.',
+              404: 'This booking could not be found.',
+            }
+          )
+        );
+
+        this.isSavingBookingDate.set(false);
+      }
+    });
   }
 
   deleteBooking(id: number): void {

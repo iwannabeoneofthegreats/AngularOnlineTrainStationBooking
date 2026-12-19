@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable, signal } from '@angular/core';
-import { BookingRequest, BookingResponse, BookingsResponse, DeleteBookingResponse, ScheduleResponse, SeatsApiResponse, TrainApiResponse, TrainDetailsApiResponse } from '../models/trains.model';
+import { BookingRequest, BookingResponse, BookingsResponse, DeleteBookingResponse, EditBookingRequest, EditBookingResponse, ScheduleResponse, SeatsApiResponse, TrainApiResponse, TrainDetailsApiResponse } from '../models/trains.model';
 import { environment } from '../../environments/environment.development';
 import { Observable } from 'rxjs';
 import { ForgotPasswordResponse, ResetPasswordRequest, ResetPasswordResponse } from '../models/auth.model';
@@ -64,6 +64,12 @@ export class MainService {
 
   getBookings(Take: number = 5, Page: number = 1): Observable<BookingsResponse> {
     return this.http.get<BookingsResponse>(`${this.base_url}/bookings/?Take=${Take}&Page=${Page}`)
+  }
+
+  editBooking(id: number, body: EditBookingRequest): Observable<EditBookingResponse> {
+    return this.http.put<EditBookingResponse>(`${this.base_url}/bookings/${id}`,
+      body
+    )
   }
 
   deleteBookings(id: number): Observable<DeleteBookingResponse> {
